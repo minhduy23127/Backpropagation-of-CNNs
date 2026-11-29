@@ -1,3 +1,7 @@
+// ==========================================================================
+// Backpropagation trong CNN - Presentation Controller (script.js)
+// ==========================================================================
+
 const slides = Array.from(document.querySelectorAll('.slide'));
 const totalSlides = slides.length;
 let currentSlide = 1;
@@ -11,6 +15,7 @@ const gridModal = document.getElementById('grid-modal');
 const gridList = document.getElementById('grid-list');
 const stage = document.getElementById('stage');
 
+// Co giãn khung trình chiếu 1280x720 vừa với kích thước cửa sổ trình duyệt
 function scaleStage() {
   if (!stage) return;
   const padding = 32;
@@ -20,6 +25,7 @@ function scaleStage() {
   stage.style.transform = `scale(${Math.max(scale, 0.3)})`;
 }
 
+// Tạo danh sách các slide trong chế độ xem lưới (Tất cả)
 function buildGrid() {
   if (!gridList) return;
   gridList.innerHTML = '';
@@ -27,6 +33,7 @@ function buildGrid() {
     const num = idx + 1;
     const title = slide.dataset.title || `Slide ${num}`;
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'grid-item';
     btn.dataset.slide = num;
     btn.innerHTML = `<small>Slide ${num}</small><span>${title}</span>`;
@@ -38,12 +45,13 @@ function buildGrid() {
   });
 }
 
+// Cập nhật giao diện khi chuyển slide
 function updateUI() {
   slides.forEach((slide, idx) => {
     slide.classList.toggle('active', idx + 1 === currentSlide);
   });
 
-  if (progressBar) {
+  if (progressBar && totalSlides > 0) {
     progressBar.style.width = `${(currentSlide / totalSlides) * 100}%`;
   }
   if (slideCounter) {
@@ -59,14 +67,21 @@ function updateUI() {
   document.querySelectorAll('.grid-item').forEach((item) => {
     item.classList.toggle('current', Number(item.dataset.slide) === currentSlide);
   });
+
+  if (history.replaceState) {
+    history.replaceState(null, '', `#slide-${currentSlide}`);
+  }
 }
 
+// Chuyển đến slide bất kỳ
 function goToSlide(n) {
+  if (totalSlides === 0) return;
   const target = Math.max(1, Math.min(totalSlides, Number(n) || 1));
   currentSlide = target;
   updateUI();
 }
 
+// Chuyển sang slide tiếp theo
 function nextSlide() {
   if (currentSlide < totalSlides) {
     currentSlide += 1;
@@ -74,6 +89,7 @@ function nextSlide() {
   }
 }
 
+// Quay lại slide trước đó
 function prevSlide() {
   if (currentSlide > 1) {
     currentSlide -= 1;
@@ -81,16 +97,19 @@ function prevSlide() {
   }
 }
 
+// Bật/tắt khung ghi chú thuyết trình
 function toggleNotes() {
   if (!notesDrawer) return;
   notesDrawer.classList.toggle('hidden');
 }
 
+// Bật/tắt chế độ xem tất cả slide
 function toggleGrid() {
   if (!gridModal) return;
   gridModal.classList.toggle('hidden');
 }
 
+// Bật/tắt chế độ toàn màn hình
 function toggleFullscreen() {
   if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen().catch(() => {});
@@ -99,6 +118,15 @@ function toggleFullscreen() {
   }
 }
 
+// Gắn các hàm vào window để đảm bảo onclick trong HTML luôn gọi được
+window.goToSlide = goToSlide;
+window.nextSlide = nextSlide;
+window.prevSlide = prevSlide;
+window.toggleNotes = toggleNotes;
+window.toggleGrid = toggleGrid;
+window.toggleFullscreen = toggleFullscreen;
+
+// Điều khiển bằng bàn phím
 document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
@@ -152,8 +180,32 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Hỗ trợ vuốt trái/phải trên màn hình cảm ứng
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+document.addEventListener('touchend', (e) => {
+  const diffX = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(diffX) > 50) {
+    if (diffX < 0) nextSlide();
+    else prevSlide();
+  }
+}, { passive: true });
+
 window.addEventListener('resize', scaleStage);
 
-buildGrid();
-scaleStage();
-updateUI();
+// Khởi tạo ban đầu
+function initPresentation() {
+  buildGrid();
+  scaleStage();
+  const match = window.location.hash.match(/^#slide-(\d+)$/);
+  if (match) {
+    goToSlide(Number(match[1]));
+  } else {
+    updateUI();
+  }
+}
+
+initPresentation();
