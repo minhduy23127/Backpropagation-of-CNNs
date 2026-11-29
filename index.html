@@ -86,7 +86,7 @@
               <small>Softmax</small>
             </div>
           </div>
-          <div class="cover-flow-label backward-label"><span>←</span> backpropagation: $\partial L / \partial 	heta$</div>
+          <div class="cover-flow-label backward-label"><span>←</span> backpropagation: $\partial L / \partial \theta$</div>
         </div>
       </section>
 
@@ -218,7 +218,7 @@
             <div class="cycle-grid">
               <div class="cycle-card bg-blue-soft">
                 <div class="cycle-head"><span class="badge-num bg-blue">01</span><strong>Forward pass</strong></div>
-                <div class="cycle-math">$\hat{y} = f(X; 	heta)$</div>
+                <div class="cycle-math">$\hat{y} = f(X; \theta)$</div>
               </div>
               <div class="cycle-card bg-slate">
                 <div class="cycle-head"><span class="badge-num bg-slate-dark">02</span><strong>Compute loss</strong></div>
@@ -226,13 +226,11 @@
               </div>
               <div class="cycle-card bg-green-soft">
                 <div class="cycle-head"><span class="badge-num bg-green">04</span><strong>Update</strong></div>
-                <div class="cycle-math">$	heta \leftarrow 	heta - \eta 
-abla_	heta L$</div>
+                <div class="cycle-math">$\theta \leftarrow \theta - \eta \nabla_\theta L$</div>
               </div>
               <div class="cycle-card bg-orange-soft">
                 <div class="cycle-head"><span class="badge-num bg-orange">03</span><strong>Backward pass</strong></div>
-                <div class="cycle-math">$
-abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
+                <div class="cycle-math">$\nabla_\theta L = \dfrac{\partial L}{\partial \theta}$</div>
               </div>
             </div>
             <p class="cycle-caption">Lặp lại qua nhiều mini-batch và nhiều epoch</p>
@@ -263,7 +261,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
         <div class="two-col-even">
           <div class="chain-left">
             <div class="formula-banner">
-              $$rac{df}{dx} = rac{df}{dg} \cdot rac{dg}{dx}$$
+              $$\frac{df}{dx} = \frac{df}{dg} \cdot \frac{dg}{dx}$$
             </div>
 
             <div class="chain-diagram">
@@ -272,19 +270,19 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
                 <div class="c-edge">
                   <span class="fwd-tag">forward</span>
                   <div class="line"></div>
-                  <span class="bwd-tag">$rac{dg}{dx} = 2$</span>
+                  <span class="bwd-tag">$\frac{dg}{dx} = 2$</span>
                 </div>
                 <div class="c-node"><span>Hidden</span><strong>$g = 2x + 1 = 3$</strong></div>
                 <div class="c-edge">
                   <span class="fwd-tag">forward</span>
                   <div class="line"></div>
-                  <span class="bwd-tag">$rac{df}{dg} = 2g = 6$</span>
+                  <span class="bwd-tag">$\frac{df}{dg} = 2g = 6$</span>
                 </div>
                 <div class="c-node c-node-accent"><span>Output</span><strong>$f = g^2 = 9$</strong></div>
               </div>
 
               <div class="chain-result">
-                $$rac{df}{dx} = rac{df}{dg} \cdot rac{dg}{dx} = 6 	imes 2 = 12$$
+                $$\frac{df}{dx} = \frac{df}{dg} \cdot \frac{dg}{dx} = 6 \times 2 = 12$$
               </div>
             </div>
           </div>
@@ -432,7 +430,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
           <div class="flow-col">
             <div class="flow-head bg-blue-soft text-blue">Pooling</div>
             <div class="flow-body">
-              <div class="flow-math">$	ext{argmax} / \div N$</div>
+              <div class="flow-math">$\text{argmax} / \div N$</div>
               <p>Max: routing gradient về argmax; Average: chia đều</p>
             </div>
           </div>
@@ -489,9 +487,9 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
         <div class="two-col-even">
           <div class="softmax-left">
             <div class="formula-card">
-              $$p_j = rac{e^{z_j}}{\sum_k e^{z_k}}, \qquad L = -\sum_k y_k \ln p_k$$
+              $$p_j = \frac{e^{z_j}}{\sum_k e^{z_k}}, \qquad L = -\sum_k y_k \ln p_k$$
               <div class="highlight-eq">
-                $$rac{\partial L}{\partial z_j} = p_j - y_j \quad \Longleftrightarrow \quad \mathbf{dz} = \mathbf{p} - \mathbf{y}$$
+                $$\frac{\partial L}{\partial z_j} = p_j - y_j \quad \Longleftrightarrow \quad \mathbf{dz} = \mathbf{p} - \mathbf{y}$$
               </div>
             </div>
 
@@ -598,7 +596,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
               <p class="pool-note">Gradient chỉ đi về pixel lớn nhất (3). Ba pixel còn lại nhận 0.</p>
             </div>
             <div class="pool-formula">
-              $$rac{\partial L}{\partial X_{i,j}} = egin{cases} dy & 	ext{nếu } (i,j) = rg\max X \ 0 & 	ext{ngược lại} \end{cases}$$
+              $$\frac{\partial L}{\partial X_{i,j}} = \begin{cases} dy & \text{nếu } (i,j) = \arg\max X \\ 0 & \text{ngược lại} \end{cases}$$
             </div>
           </div>
 
@@ -627,14 +625,14 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
               <p class="pool-note">Gradient chia đều cho $N = 4$ pixel của window: $0{,}5 / 4 = 0{,}125$.</p>
             </div>
             <div class="pool-formula">
-              $$rac{\partial L}{\partial X_{i,j}} = rac{dy}{N}$$
+              $$\frac{\partial L}{\partial X_{i,j}} = \frac{dy}{N}$$
             </div>
           </div>
         </div>
 
         <div class="callout-blue">
           <p>Output $y$ chỉ phụ thuộc vào pixel lớn nhất, nên derivative theo các pixel còn lại bằng $0$.</p>
-          <p>Khi implement, lưu index $rg\max$ ở forward pass để dùng ở backward pass.</p>
+          <p>Khi implement, lưu index $\arg\max$ ở forward pass để dùng ở backward pass.</p>
         </div>
 
         <div class="slide-footer">
@@ -659,7 +657,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
         </div>
 
         <div class="relu-formula">
-          $$rac{\partial L}{\partial x} = egin{cases} \dfrac{\partial L}{\partial y} & 	ext{nếu } x > 0 \[6pt] 0 & 	ext{nếu } x \le 0 \end{cases}$$
+          $$\frac{\partial L}{\partial x} = \begin{cases} \dfrac{\partial L}{\partial y} & \text{nếu } x > 0 \\[6pt] 0 & \text{nếu } x \le 0 \end{cases}$$
         </div>
 
         <div class="relu-bottom">
@@ -727,7 +725,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
         </div>
 
         <div class="conv-formula">
-          $$rac{\partial L}{\partial K_{u,v}} = \sum_{i}\sum_{j} dY_{i,j} \cdot X_{i+u,\, j+v} \quad \Longleftrightarrow \quad dK = X \star dY$$
+          $$\frac{\partial L}{\partial K_{u,v}} = \sum_{i}\sum_{j} dY_{i,j} \cdot X_{i+u,\, j+v} \quad \Longleftrightarrow \quad dK = X \star dY$$
         </div>
 
         <div class="conv-layout">
@@ -756,7 +754,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
                 </div>
               </div>
             </div>
-            <p class="small-note">$dK$ có cùng kích thước với $K$: kernel $2	imes 2$ thì gradient $2	imes 2$.</p>
+            <p class="small-note">$dK$ có cùng kích thước với $K$: kernel $2\times 2$ thì gradient $2\times 2$.</p>
             <div class="callout-orange compact">
               <strong>Cách nhớ:</strong> $dK$ là cross-correlation giữa input $X$ và output gradient $dY$, trong đó $dY$ đóng vai trò kernel trượt trên $X$.
             </div>
@@ -827,7 +825,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
         </div>
 
         <div class="conv-formula">
-          $$dX = 	ext{conv}_{	ext{full}}ig(dY,\ 	ext{rot}_{180^\circ}(K)ig)$$
+          $$dX = \text{conv}_{\text{full}}\big(dY,\ \text{rot}_{180^\circ}(K)\big)$$
         </div>
 
         <div class="conv2-layout">
@@ -881,9 +879,9 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
             <h3>Cách hiểu khác</h3>
             <p>Pixel $(r, s)$ của input nhận gradient từ mọi window $(i, j)$ có phủ nó, theo weight của kernel tại vị trí tương ứng:</p>
             <div class="formula-box">
-              $$rac{\partial L}{\partial X_{r,s}} = \sum_{u,v} dY_{r-u,\, s-v} \cdot K_{u,v}$$
+              $$\frac{\partial L}{\partial X_{r,s}} = \sum_{u,v} dY_{r-u,\, s-v} \cdot K_{u,v}$$
             </div>
-            <p>Đây là phép <strong>col2im</strong>: mỗi window phân phối $dY 	imes 	ext{kernel}$ về các pixel nó đã đọc.</p>
+            <p>Đây là phép <strong>col2im</strong>: mỗi window phân phối $dY \times \text{kernel}$ về các pixel nó đã đọc.</p>
           </div>
         </div>
 
@@ -910,19 +908,19 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
         <div class="three-col-cards">
           <div class="update-card">
             <div class="uc-head"><span class="step-circle bg-blue">1</span><strong>Gradient của bias</strong></div>
-            <div class="uc-math">$$rac{\partial L}{\partial b} = \sum_{i,j} dY_{i,j}$$</div>
+            <div class="uc-math">$$\frac{\partial L}{\partial b} = \sum_{i,j} dY_{i,j}$$</div>
             <p>Bias được cộng vào mọi vị trí output, nên gradient là tổng $dY$ (và tổng theo batch).</p>
           </div>
 
           <div class="update-card">
             <div class="uc-head"><span class="step-circle bg-green">2</span><strong>Update kernel và bias</strong></div>
-            <div class="uc-math">$$K \leftarrow K - \eta\,rac{\partial L}{\partial K}, \quad b \leftarrow b - \eta\,rac{\partial L}{\partial b}$$</div>
+            <div class="uc-math">$$K \leftarrow K - \eta\,\frac{\partial L}{\partial K}, \quad b \leftarrow b - \eta\,\frac{\partial L}{\partial b}$$</div>
             <p>Lặp qua nhiều epoch đến khi convergence.</p>
           </div>
 
           <div class="update-card">
             <div class="uc-head"><span class="step-circle bg-orange">3</span><strong>Optimizer</strong></div>
-            <div class="uc-math">$$	heta_{t+1} = 	heta_t - rac{\eta}{\sqrt{\hat{v}_t} + \epsilon}\,\hat{m}_t$$</div>
+            <div class="uc-math">$$\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{\hat{v}_t} + \epsilon}\,\hat{m}_t$$</div>
             <p>Các optimizer dùng cùng gradient nhưng điều chỉnh step size (momentum, adaptive learning rate). Đồ án này dùng <strong>Adam</strong>.</p>
           </div>
         </div>
@@ -1041,7 +1039,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
           <div>
             <div class="kicker">Phần VI · Ví dụ và code</div>
             <h2 class="slide-title">Tính tay: forward pass</h2>
-            <p class="slide-sub">Ví dụ nhỏ nhất: input $3	imes 3$, kernel $2	imes 2$, bias $0$, sau đó qua ReLU và tính loss $L =$ tổng các phần tử sau ReLU.</p>
+            <p class="slide-sub">Ví dụ nhỏ nhất: input $3\times 3$, kernel $2\times 2$, bias $0$, sau đó qua ReLU và tính loss $L =$ tổng các phần tử sau ReLU.</p>
           </div>
           <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
         </div>
@@ -1143,7 +1141,7 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
               <span class="cell-blue-soft">1</span><span class="cell-blue-mid">3</span>
               <span class="cell-blue-soft">1</span><span>0</span>
             </div>
-            <p class="small-note">$= 	ext{window } X[1:3, 1:3]$ vì chỉ $dY[1,1] = 1$</p>
+            <p class="small-note">$= \text{window } X[1:3, 1:3]$ vì chỉ $dY[1,1] = 1$</p>
           </div>
 
           <div class="hb-group">
@@ -1162,12 +1160,12 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
 
         <div class="two-col-cards">
           <div class="info-card">
-            <div class="card-eq">$$rac{\partial L}{\partial K_{u,v}} = \sum_{i,j} dY_{i,j} \cdot X_{i+u,\, j+v}$$</div>
-            <div class="mono-result">$dK = egin{bmatrix} 1 & 3 \ 1 & 0 \end{bmatrix}$</div>
+            <div class="card-eq">$$\frac{\partial L}{\partial K_{u,v}} = \sum_{i,j} dY_{i,j} \cdot X_{i+u,\, j+v}$$</div>
+            <div class="mono-result">$dK = \begin{bmatrix} 1 & 3 \\ 1 & 0 \end{bmatrix}$</div>
           </div>
 
           <div class="info-card">
-            <div class="card-eq">$$dX = 	ext{conv}_{	ext{full}}ig(dY,\ 	ext{rot}_{180^\circ}(K)ig)$$</div>
+            <div class="card-eq">$$dX = \text{conv}_{\text{full}}\big(dY,\ \text{rot}_{180^\circ}(K)\big)$$</div>
             <div class="mono-result">
               $dX[1,1] = dY[1,1]\cdot K[0,0] = 1$<br>
               $dX[2,2] = dY[1,1]\cdot K[1,1] = -1$, các ô còn lại $= 0$
@@ -1309,12 +1307,12 @@ abla_	heta L = \dfrac{\partial L}{\partial 	heta}$</div>
           <div class="challenge-right">
             <div class="alert-box bg-red-soft">
               <strong class="text-red">Vanishing</strong>
-              <p>Sau 20 layer sigmoid: $0{,}25^{20} pprox 10^{-12}$. Các layer đầu gần như không được update.</p>
+              <p>Sau 20 layer sigmoid: $0{,}25^{20} \approx 10^{-12}$. Các layer đầu gần như không được update.</p>
             </div>
 
             <div class="alert-box bg-slate">
               <strong>Exploding</strong>
-              <p>$1{,}5^{20} pprox 3300$ lần. Loss có thể thành <code>NaN</code> và weights thay đổi đột ngột.</p>
+              <p>$1{,}5^{20} \approx 3300$ lần. Loss có thể thành <code>NaN</code> và weights thay đổi đột ngột.</p>
             </div>
 
             <div class="mitigation-box">
