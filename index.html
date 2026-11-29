@@ -1,550 +1,118 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Backpropagation trong Convolutional Neural Network (CNN)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <!-- KaTeX for crisp mathematical formulas -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <!-- Top progress bar -->
-  <div class="progress-track">
-    <div id="progress-bar" class="progress-bar"></div>
-  </div>
-
-  <!-- Presentation Viewport -->
-  <main id="viewport" class="viewport">
-    <div id="stage" class="stage">
-
-      <!-- ==================== SLIDE 1: COVER ==================== -->
-      <section class="slide slide-cover active" data-slide="1" data-title="Trang bìa: Backpropagation trong CNN"
-        data-notes="Chào thầy/cô và các bạn. Hôm nay mình trình bày về thuật toán Backpropagation trong Convolutional Neural Network (CNN) — cốt lõi giúp mạng tích chập tự động học các bộ lọc đặc trưng từ dữ liệu ảnh.">
-        <div class="cover-left">
-          <span class="eyebrow">DEEP LEARNING · BACKPROPAGATION</span>
-          <h1 class="cover-title">Backpropagation trong<br>Convolutional Neural<br>Network (CNN)</h1>
-          <p class="cover-sub">Chain rule · Gradient flow · Weight sharing</p>
-          <div class="cover-cta-row">
-            <button class="btn-start" onclick="goToSlide(2)">Xem Mục lục →</button>
-            <button class="btn-ghost" onclick="goToSlide(3)">Bắt đầu từ Phần I</button>
-          </div>
-        </div>
-
-        <div class="cover-right">
-          <div class="cover-flow-label forward-label">forward propagation <span>→</span></div>
-          <div class="cover-arch">
-            <!-- 5x5 Input Pixel Grid -->
-            <div class="arch-block">
-              <div class="pixel-grid-5">
-                <span class="c-navy"></span><span class="c-sky"></span><span class="c-navy"></span><span class="c-sky"></span><span class="c-navy"></span>
-                <span class="c-sky"></span><span class="c-sky"></span><span class="c-sky"></span><span class="c-sky"></span><span class="c-sky"></span>
-                <span class="c-navy"></span><span class="c-sky"></span><span class="c-navy"></span><span class="c-sky"></span><span class="c-navy"></span>
-                <span class="c-sky"></span><span class="c-navy"></span><span class="c-sky"></span><span class="c-navy"></span><span class="c-sky"></span>
-                <span class="c-navy"></span><span class="c-sky"></span><span class="c-navy"></span><span class="c-sky"></span><span class="c-navy"></span>
-              </div>
-              <small>Input</small>
-            </div>
-            <span class="arch-arrow">→</span>
-            <!-- Conv stack -->
-            <div class="arch-block">
-              <div class="stack-cards stack-conv">
-                <div></div><div></div><div></div>
-              </div>
-              <small>Conv</small>
-            </div>
-            <span class="arch-arrow">→</span>
-            <!-- Pool stack -->
-            <div class="arch-block">
-              <div class="stack-cards stack-pool">
-                <div></div><div></div><div></div>
-              </div>
-              <small>Pool</small>
-            </div>
-            <span class="arch-arrow">→</span>
-            <!-- Dense nodes -->
-            <div class="arch-block">
-              <div class="dense-col">
-                <span></span><span></span><span class="active-node"></span><span></span><span></span>
-              </div>
-              <small>Dense</small>
-            </div>
-            <span class="arch-arrow">→</span>
-            <!-- Output bars -->
-            <div class="arch-block">
-              <div class="prob-bars">
-                <span style="height:36px"></span>
-                <span class="top-prob" style="height:68px"></span>
-                <span style="height:22px"></span>
-              </div>
-              <small>Softmax</small>
+<div>
+            <div class="mat-label">K (2×2), b = 0</div>
+            <div class="mat-2x2">
+              <span class="cell-blue-mid">1</span><span>0</span>
+              <span>0</span><span class="cell-peach">−1</span>
             </div>
           </div>
-          <div class="cover-flow-label backward-label"><span>←</span> backpropagation: $\partial L / \partial \theta$</div>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 2: TABLE OF CONTENTS ==================== -->
-      <section class="slide" data-slide="2" data-title="Mục lục"
-        data-notes="Bài trình bày gồm 9 phần chính: đi từ tổng quan vai trò của backpropagation, nhắc lại chain rule, luồng dữ liệu CNN, công thức lan truyền ngược qua từng tầng, trực quan hóa kernel học được, ví dụ tính tay + kết quả NumPy, thách thức gradient, ứng dụng thực tế và kết luận.">
-        <div class="slide-top">
+          <span class="op-sign">=</span>
           <div>
-            <div class="kicker">Backpropagation trong CNN</div>
-            <h2 class="slide-title">Mục lục</h2>
+            <div class="mat-label">Y</div>
+            <div class="mat-2x2">
+              <span class="cell-blue-soft">0</span><span class="cell-orange">−1</span>
+              <span class="cell-green">−1</span><span class="cell-purple">1</span>
+            </div>
           </div>
-        </div>
-
-        <div class="toc-grid">
-          <button class="toc-card" onclick="goToSlide(3)">
-            <span class="toc-num">I</span>
-            <div class="toc-info">
-              <strong>Tổng quan</strong>
-              <span>Vai trò của backpropagation trong CNN</span>
-            </div>
-          </button>
-
-          <button class="toc-card" onclick="goToSlide(14)">
-            <span class="toc-num">VI</span>
-            <div class="toc-info">
-              <strong>Ví dụ và code</strong>
-              <span>Tính tay một ví dụ, kết quả training mạng nhỏ</span>
-            </div>
-          </button>
-
-          <button class="toc-card" onclick="goToSlide(4)">
-            <span class="toc-num">II</span>
-            <div class="toc-info">
-              <strong>Backpropagation</strong>
-              <span>Chain rule và ví dụ số</span>
-            </div>
-          </button>
-
-          <button class="toc-card" onclick="goToSlide(17)">
-            <span class="toc-num">VII</span>
-            <div class="toc-info">
-              <strong>Vấn đề và thách thức</strong>
-              <span>Vanishing và exploding gradient</span>
-            </div>
-          </button>
-
-          <button class="toc-card" onclick="goToSlide(5)">
-            <span class="toc-num">III</span>
-            <div class="toc-info">
-              <strong>Mạng CNN</strong>
-              <span>Luồng dữ liệu: Conv, ReLU, Pooling, Flatten, Dense, Softmax</span>
-            </div>
-          </button>
-
-          <button class="toc-card" onclick="goToSlide(18)">
-            <span class="toc-num">VIII</span>
-            <div class="toc-info">
-              <strong>Ứng dụng thực tế</strong>
-              <span>Object detection, segmentation, emotion recognition</span>
-            </div>
-          </button>
-
-          <button class="toc-card" onclick="goToSlide(6)">
-            <span class="toc-num">IV</span>
-            <div class="toc-info">
-              <strong>Nguyên lý cơ bản</strong>
-              <span>Softmax + CE, pooling, ReLU, convolution, parameter update</span>
-            </div>
-          </button>
-
-          <button class="toc-card" onclick="goToSlide(19)">
-            <span class="toc-num">IX</span>
-            <div class="toc-info">
-              <strong>Kết luận</strong>
-              <span>Tóm tắt và References</span>
-            </div>
-          </button>
-
-          <button class="toc-card" onclick="goToSlide(13)">
-            <span class="toc-num">V</span>
-            <div class="toc-info">
-              <strong>CNN học như thế nào</strong>
-              <span>Vertical kernel và horizontal kernel</span>
-            </div>
-          </button>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()" title="Slide trước">←</button>
-            <button class="nav-btn" onclick="nextSlide()" title="Slide tiếp">→</button>
+          <div class="relu-step-arrow">
+            <small>ReLU</small>
+            <span>→</span>
           </div>
-          <span class="page-num">2</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 3: OVERVIEW ==================== -->
-      <section class="slide" data-slide="3" data-title="Phần I · Backpropagation trong CNN làm gì?"
-        data-notes="Backpropagation tính đạo hàm riêng của hàm mất mát theo từng trọng số (kernel, weight, bias) để cập nhật tham số theo hướng giảm sai số, giúp CNN học đặc trưng phân cấp từ cạnh đơn giản đến vật thể phức tạp.">
-        <div class="slide-top">
           <div>
-            <div class="kicker">Phần I · Tổng quan</div>
-            <h2 class="slide-title">Backpropagation trong CNN làm gì?</h2>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="two-col-even">
-          <div class="feature-list">
-            <div class="feature-item">
-              <div class="icon-box">∇</div>
-              <p>Tính gradient của loss function theo weights của mạng</p>
-            </div>
-            <div class="feature-item">
-              <div class="icon-box">⊞</div>
-              <p>Cập nhật kernel, weights và bias ở các layer khác nhau</p>
-            </div>
-            <div class="feature-item">
-              <div class="icon-box">◈</div>
-              <p>Giúp mạng học hierarchical features phức tạp của ảnh</p>
-            </div>
-            <div class="feature-item">
-              <div class="icon-box">↘</div>
-              <p>Giảm dần prediction error để tăng accuracy</p>
+            <div class="mat-label">Z = ReLU(Y)</div>
+            <div class="mat-2x2">
+              <span class="cell-blue-soft">0</span><span class="cell-orange">0</span>
+              <span class="cell-green">0</span><span class="cell-purple">1</span>
             </div>
           </div>
-
-          <div class="cycle-panel">
-            <div class="cycle-grid">
-              <div class="cycle-card bg-blue-soft">
-                <div class="cycle-head"><span class="badge-num bg-blue">01</span><strong>Forward pass</strong></div>
-                <div class="cycle-math">$\hat{y} = f(X; \theta)$</div>
-              </div>
-              <div class="cycle-card bg-slate">
-                <div class="cycle-head"><span class="badge-num bg-slate-dark">02</span><strong>Compute loss</strong></div>
-                <div class="cycle-math">$L(\hat{y}, y)$</div>
-              </div>
-              <div class="cycle-card bg-green-soft">
-                <div class="cycle-head"><span class="badge-num bg-green">04</span><strong>Update</strong></div>
-                <div class="cycle-math">$\theta \leftarrow \theta - \eta \nabla_\theta L$</div>
-              </div>
-              <div class="cycle-card bg-orange-soft">
-                <div class="cycle-head"><span class="badge-num bg-orange">03</span><strong>Backward pass</strong></div>
-                <div class="cycle-math">$\nabla_\theta L = \dfrac{\partial L}{\partial \theta}$</div>
-              </div>
-            </div>
-            <p class="cycle-caption">Lặp lại qua nhiều mini-batch và nhiều epoch</p>
+          <div class="loss-box">
+            $$L = \sum Z = 1$$
           </div>
         </div>
+
+        <div class="calc-grid-4">
+          <div class="calc-pill bg-blue-soft">$Y[0,0] = 1\cdot 1 + 2\cdot 0 + 0\cdot 0 + 1\cdot(-1) = 0$</div>
+          <div class="calc-pill bg-orange-soft">$Y[0,1] = 2\cdot 1 + 0\cdot 0 + 1\cdot 0 + 3\cdot(-1) = -1$</div>
+          <div class="calc-pill bg-green-soft">$Y[1,0] = 0\cdot 1 + 1\cdot 0 + 2\cdot 0 + 1\cdot(-1) = -1$</div>
+          <div class="calc-pill bg-purple-soft">$Y[1,1] = 1\cdot 1 + 3\cdot 0 + 1\cdot 0 + 0\cdot(-1) = 1$</div>
+        </div>
+
+        <p class="small-note">Chỉ $Y[1,1] = 1 > 0$, nên $L = 1$. Tại $Y[0,0] = 0$, lấy derivative bằng $0$.</p>
 
         <div class="slide-footer">
           <div class="nav-arrows">
             <button class="nav-btn" onclick="prevSlide()">←</button>
             <button class="nav-btn" onclick="nextSlide()">→</button>
           </div>
-          <span class="page-num">3</span>
+          <span class="page-num">14</span>
         </div>
       </section>
 
-      <!-- ==================== SLIDE 4: CHAIN RULE ==================== -->
-      <section class="slide" data-slide="4" data-title="Phần II · Cơ sở toán: chain rule"
-        data-notes="Mạng nơ-ron thực chất là một hàm hợp nhiều tầng. Chain rule cho phép phân tách đạo hàm tổng thể thành tích các đạo hàm cục bộ từ cuối mạng ngược về đầu mạng. Ví dụ với f(x) = (2x+1)^2 tại x=1, ta tính được df/dx = 6 × 2 = 12.">
+      <!-- ==================== SLIDE 15: HAND CALCULATION BACKWARD ==================== -->
+      <section class="slide" data-slide="15" data-title="Phần VI · Tính tay: backward pass"
+        data-notes="Từ L = tổng Z, ta có dZ toàn số 1. Qua ReLU gate chỉ vị trí [1,1] mở nên dY chỉ có 1 tại [1,1]. Do đó dK trùng khớp đúng cửa sổ X[1:3, 1:3], còn dX nhận phân phối từ K vào góc dưới bên phải.">
         <div class="slide-top">
           <div>
-            <div class="kicker">Phần II · Backpropagation</div>
-            <h2 class="slide-title">Cơ sở toán: chain rule</h2>
-            <p class="slide-sub">Neural network là composite function, nên đạo hàm là tích của các local derivative.</p>
+            <div class="kicker">Phần VI · Ví dụ và code</div>
+            <h2 class="slide-title">Tính tay: backward pass</h2>
           </div>
           <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
         </div>
 
-        <div class="two-col-even">
-          <div class="chain-left">
-            <div class="formula-banner">
-              $$\frac{df}{dx} = \frac{df}{dg} \cdot \frac{dg}{dx}$$
-            </div>
-
-            <div class="chain-diagram">
-              <div class="chain-nodes">
-                <div class="c-node"><span>Input</span><strong>$x = 1$</strong></div>
-                <div class="c-edge">
-                  <span class="fwd-tag">forward</span>
-                  <div class="line"></div>
-                  <span class="bwd-tag">$\frac{dg}{dx} = 2$</span>
-                </div>
-                <div class="c-node"><span>Hidden</span><strong>$g = 2x + 1 = 3$</strong></div>
-                <div class="c-edge">
-                  <span class="fwd-tag">forward</span>
-                  <div class="line"></div>
-                  <span class="bwd-tag">$\frac{df}{dg} = 2g = 6$</span>
-                </div>
-                <div class="c-node c-node-accent"><span>Output</span><strong>$f = g^2 = 9$</strong></div>
+        <div class="hand-bwd-top">
+          <div class="hb-group">
+            <div class="hb-mats">
+              <div>
+                <div class="mat-label">dZ</div>
+                <div class="mat-2x2"><span class="cell-orange">1</span><span class="cell-orange">1</span><span class="cell-orange">1</span><span class="cell-orange">1</span></div>
               </div>
-
-              <div class="chain-result">
-                $$\frac{df}{dx} = \frac{df}{dg} \cdot \frac{dg}{dx} = 6 \times 2 = 12$$
+              <span class="op-sign">⊙</span>
+              <div>
+                <div class="mat-label">[Y &gt; 0]</div>
+                <div class="mat-2x2"><span class="cell-red">0</span><span class="cell-red">0</span><span class="cell-red">0</span><span class="cell-green">1</span></div>
+              </div>
+              <span class="op-sign">=</span>
+              <div>
+                <div class="mat-label">dY</div>
+                <div class="mat-2x2"><span class="cell-red">0</span><span class="cell-red">0</span><span class="cell-red">0</span><span class="cell-orange">1</span></div>
               </div>
             </div>
+            <p class="small-note">Ba ô bị chặn (màu đỏ); chỉ vị trí $[1,1]$ cho gradient đi qua.</p>
           </div>
 
-          <div class="why-panel">
-            <h3>Vì sao cần?</h3>
-            <div class="step-row">
-              <span class="step-circle bg-blue">1</span>
-              <p>Gradient của loss theo weights ở các layer sâu không thể tính trực tiếp một cách đơn giản.</p>
+          <div class="hb-group">
+            <div class="mat-label">dK = Σ dY ⊙ window của X</div>
+            <div class="mat-2x2">
+              <span class="cell-blue-soft">1</span><span class="cell-blue-mid">3</span>
+              <span class="cell-blue-soft">1</span><span>0</span>
             </div>
-            <div class="step-row">
-              <span class="step-circle bg-blue">2</span>
-              <p>Chain rule nhân các partial derivative của từng hàm thành phần, theo chiều từ output ngược về input.</p>
-            </div>
-            <div class="step-row">
-              <span class="step-circle bg-blue">3</span>
-              <p>Áp dụng liên tục qua từng neuron và từng layer, ta được backpropagation.</p>
-            </div>
-            <div class="check-note">
-              Kiểm tra: $f(x) = (2x+1)^2$, $f'(x) = 4(2x+1) = 12$ tại $x = 1$.
-            </div>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">4</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 5: CNN ARCHITECTURE ==================== -->
-      <section class="slide" data-slide="5" data-title="Phần III · Luồng dữ liệu tổng quan của CNN"
-        data-notes="Minh họa trực tiếp từ kiến trúc CNN trong đồ án nhận diện cảm xúc khuôn mặt FER2013: ảnh xám 48x48 đi qua các khối Conv+ReLU+Pool để trích xuất đặc trưng không gian, sau đó Flatten thành vector 9216 chiều và đưa qua các lớp Dense + Softmax ra 7 lớp cảm xúc.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần III · Mạng CNN</div>
-            <h2 class="slide-title">Luồng dữ liệu tổng quan của CNN</h2>
-            <p class="slide-sub">CNN gồm hai giai đoạn: feature extraction (lặp N lần) và classification. Kích thước bên dưới lấy từ mạng trong đồ án FER2013.</p>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="cnn-stages">
-          <div class="stage-box bg-blue-soft">
-            <div class="stage-title text-blue">Giai đoạn 1 · Feature extraction &nbsp;[Conv + ReLU + Pool] × N</div>
-            <div class="tensor-flow">
-              <div class="tensor-item">
-                <div class="tensor-stack t-in"></div>
-                <strong>Input image</strong>
-                <span>48×48×1</span>
-              </div>
-              <span class="flow-sep">→</span>
-              <div class="tensor-item">
-                <div class="tensor-stack t-conv1"></div>
-                <strong>Conv+ReLU</strong>
-                <span>48×48×64</span>
-              </div>
-              <span class="flow-sep">→</span>
-              <div class="tensor-item">
-                <div class="tensor-stack t-pool1"></div>
-                <strong>Pool</strong>
-                <span>24×24×64</span>
-              </div>
-              <span class="flow-sep">→</span>
-              <div class="tensor-item">
-                <div class="tensor-stack t-conv2"></div>
-                <strong>Conv+ReLU</strong>
-                <span>24×24×128</span>
-              </div>
-              <span class="flow-sep">→</span>
-              <div class="tensor-item">
-                <div class="tensor-stack t-pool2"></div>
-                <strong>Pool</strong>
-                <span>12×12×128</span>
-              </div>
-            </div>
+            <p class="small-note">$= \text{window } X[1:3, 1:3]$ vì chỉ $dY[1,1] = 1$</p>
           </div>
 
-          <div class="stage-box bg-green-soft">
-            <div class="stage-title text-green">Giai đoạn 2 · Classification</div>
-            <div class="cls-list">
-              <div class="cls-row"><span>Flatten</span><strong>9216</strong></div>
-              <div class="cls-row"><span>Dense + ReLU</span><strong>256</strong></div>
-              <div class="cls-row"><span>Dense</span><strong>7 scores $z$</strong></div>
-              <div class="cls-row"><span>Softmax</span><strong>7 probabilities $p$</strong></div>
+          <div class="hb-group">
+            <div class="mat-label">dX = scatter dY × K</div>
+            <div class="hb-dx-row">
+              <div class="mat-3x3">
+                <span>0</span><span>0</span><span>0</span>
+                <span>0</span><span class="cell-blue-mid">1</span><span>0</span>
+                <span>0</span><span>0</span><span class="cell-peach">−1</span>
+              </div>
+              <span class="db-badge">$db = \sum dY = 1$</span>
             </div>
+            <p class="small-note">$K$ đặt vào góc dưới phải</p>
           </div>
         </div>
 
         <div class="two-col-cards">
           <div class="info-card">
-            Các <strong>shallow layer</strong> học low-level features như đường thẳng, góc, cạnh (edge) và texture.
+            <div class="card-eq">$$\frac{\partial L}{\partial K_{u,v}} = \sum_{i,j} dY_{i,j} \cdot X_{i+u,\, j+v}$$</div>
+            <div class="mono-result">$dK = \begin{bmatrix} 1 & 3 \\ 1 & 0 \end{bmatrix}$</div>
           </div>
+
           <div class="info-card">
-            Các <strong>deep layer</strong> kết hợp low-level features để nhận diện bộ phận phức tạp hơn (mắt, mũi, miệng, bánh xe…).
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">5</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 6: GRADIENT FLOW OVERVIEW ==================== -->
-      <section class="slide" data-slide="6" data-title="Phần IV · Gradient flow qua toàn bộ mạng"
-        data-notes="Ở pha backward, gradient đi ngược từ Loss về tới lớp Conv đầu tiên. Quy tắc chung tại mỗi tầng: nhận upstream gradient từ tầng sau, nhân với đạo hàm cục bộ theo input để truyền tiếp về trước, và nếu tầng có tham số (W, b) thì tính thêm gradient cho tham số đó.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần IV · Nguyên lý cơ bản</div>
-            <h2 class="slide-title">Gradient flow qua toàn bộ mạng</h2>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="bwd-direction">← backward từ output về input</div>
-
-        <div class="flow-columns">
-          <div class="flow-col">
-            <div class="flow-head bg-red-soft text-red">Loss</div>
-            <div class="flow-body">
-              <div class="flow-math">$\dfrac{\partial L}{\partial \hat{y}}$</div>
-              <p>Điểm xuất phát: gradient của loss theo output của layer cuối</p>
-            </div>
-          </div>
-
-          <span class="flow-arrow-left">←</span>
-
-          <div class="flow-col">
-            <div class="flow-head bg-blue-soft text-blue">Dense</div>
-            <div class="flow-body">
-              <div class="flow-math">$W^T \dfrac{\partial L}{\partial y}$</div>
-              <p>Nhân với transpose của ma trận weights</p>
-            </div>
-          </div>
-
-          <span class="flow-arrow-left">←</span>
-
-          <div class="flow-col">
-            <div class="flow-head bg-blue-soft text-blue">Pooling</div>
-            <div class="flow-body">
-              <div class="flow-math">$\text{argmax} / \div N$</div>
-              <p>Max: routing gradient về argmax; Average: chia đều</p>
-            </div>
-          </div>
-
-          <span class="flow-arrow-left">←</span>
-
-          <div class="flow-col">
-            <div class="flow-head bg-blue-soft text-blue">ReLU</div>
-            <div class="flow-body">
-              <div class="flow-math">$\dfrac{\partial L}{\partial y} \odot \mathbb{I}(x > 0)$</div>
-              <p>Gate 0 hoặc 1 theo dấu của input ở forward pass</p>
-            </div>
-          </div>
-
-          <span class="flow-arrow-left">←</span>
-
-          <div class="flow-col">
-            <div class="flow-head bg-blue-soft text-blue">Conv</div>
-            <div class="flow-body">
-              <div class="flow-math">$dK,\ dX$</div>
-              <p>Hai kết quả: gradient của kernel và của input</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="callout-orange">
-          <div class="callout-title">Quy tắc chung</div>
-          <div class="callout-content">
-            <span class="callout-eq">$\dfrac{\partial L}{\partial x} = \dfrac{\partial L}{\partial y} \cdot \dfrac{\partial y}{\partial x}$</span>
-            <span>Upstream gradient × local derivative theo input. Layer có tham số tính thêm $\partial L/\partial W$ và $\partial L/\partial b$.</span>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">6</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 7: SOFTMAX + CROSS ENTROPY ==================== -->
-      <section class="slide" data-slide="7" data-title="Phần IV · Từ loss function đến score function"
-        data-notes="Khi kết hợp Softmax và Cross-Entropy loss, các số hạng phức tạp tự triệt tiêu để cho ra công thức cực kỳ gọn: dz = p - y. Nếu mô hình dự đoán xác suất cho lớp đúng thấp hơn 1, gradient mang dấu âm để bước cập nhật đẩy điểm số lớp đúng tăng lên.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần IV · Nguyên lý cơ bản</div>
-            <h2 class="slide-title">Bước đầu tiên: từ loss function đến score function</h2>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="two-col-even">
-          <div class="softmax-left">
-            <div class="formula-card">
-              $$p_j = \frac{e^{z_j}}{\sum_k e^{z_k}}, \qquad L = -\sum_k y_k \ln p_k$$
-              <div class="highlight-eq">
-                $$\frac{\partial L}{\partial z_j} = p_j - y_j \quad \Longleftrightarrow \quad \mathbf{dz} = \mathbf{p} - \mathbf{y}$$
-              </div>
-            </div>
-
-            <p class="proof-text">
-              <strong>Chứng minh:</strong> $\partial L/\partial p_k = -y_k/p_k$, nhân với derivative của softmax $p_k(\delta_{kj} - p_j)$, tổng theo $k$ và dùng $\sum y = 1$.
-            </p>
-
-            <div class="example-box">
-              <strong>Ví dụ 3 classes</strong>
-              <div class="mono-lines">
-                <div>$z = (2;\ 1;\ 0{,}1)$</div>
-                <div>$p = (0{,}66;\ 0{,}24;\ 0{,}10)$</div>
-                <div>$y = (1;\ 0;\ 0)$</div>
-                <div class="text-orange"><strong>$dz = p - y = (-0{,}34;\ 0{,}24;\ 0{,}10)$</strong></div>
-                <div>$L = -\ln p_0 = 0{,}42$</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="softmax-right">
-            <div class="chart-card">
-              <h3>Trực quan hóa $p$, $y$ và gradient $dz = p - y$</h3>
-              <div class="bar-groups">
-                <div class="bar-group">
-                  <div class="bars-wrap">
-                    <div class="bar b-blue" style="height: 118px"><span>0.66</span></div>
-                    <div class="bar b-green" style="height: 180px"><span>1.00</span></div>
-                    <div class="bar b-orange" style="height: 62px"><span>-0.34</span></div>
-                  </div>
-                  <div class="bar-label">Class 0 (Đúng)</div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bars-wrap">
-                    <div class="bar b-blue" style="height: 44px"><span>0.24</span></div>
-                    <div class="bar b-green" style="height: 4px"><span>0</span></div>
-                    <div class="bar b-orange" style="height: 44px"><span>+0.24</span></div>
-                  </div>
-                  <div class="bar-label">Class 1</div>
-                </div>
-
-                <div class="bar-group">
-                  <div class="bars-wrap">
-                    <div class="bar b-blue" style="height: 18px"><span>0.10</span></div>
-                    <div class="bar b-green" style="height: 4px"><span>0</span></div>
-                    <div class="bar b-orange" style="height: 18px"><span>+0.10</span></div>
-                  </div>
-                  <div class="bar-label">Class 2</div>
-                </div>
-              </div>
-              <div class="legend-row">
-                <span><i class="dot b-blue"></i> Xác suất dự đoán $p$</span>
-                <span><i class="dot b-green"></i> Nhãn thật $y$</span>
-                <span><i class="dot b-orange"></i> Gradient $dz = p - y$</span>
-              </div>
+            <div class="card-eq">$$dX = \text{conv}_{\text{full}}\big(dY,\ \text{rot}_{180^\circ}(K)\big)$$</div>
+            <div class="mono-result">
+              $dX[1,1] = dY[1,1]\cdot K[0,0] = 1$<br>
+              $dX[2,2] = dY[1,1]\cdot K[1,1] = -1$, các ô còn lại $= 0$
             </div>
           </div>
         </div>
@@ -554,503 +122,327 @@
             <button class="nav-btn" onclick="prevSlide()">←</button>
             <button class="nav-btn" onclick="nextSlide()">→</button>
           </div>
-          <span class="page-num">7</span>
+          <span class="page-num">15</span>
         </div>
       </section>
 
-      <!-- ==================== SLIDE 8: POOLING BACKWARD ==================== -->
-      <section class="slide" data-slide="8" data-title="Phần IV · Backward qua pooling: max và average"
-        data-notes="Tầng Pooling không có trọng số học được nhưng vẫn đóng vai trò định tuyến gradient. Max pooling truyền toàn bộ gradient về đúng vị trí phần tử lớn nhất (argmax), trong khi Average pooling chia đều gradient cho N phần tử trong cửa sổ.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần IV · Nguyên lý cơ bản</div>
-            <h2 class="slide-title">Backward qua pooling: max và average</h2>
-            <p class="slide-sub">Pooling không có weights nhưng vẫn phải truyền gradient về layer trước.</p>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="two-col-even">
-          <!-- Max pooling -->
-          <div class="pool-card">
-            <h3>Max pooling: routing theo argmax</h3>
-            <div class="pool-visual">
-              <div>
-                <div class="mat-label">X (input)</div>
-                <div class="mat-2x2">
-                  <span>1</span><span class="cell-blue-soft">3</span>
-                  <span>2</span><span>0</span>
-                </div>
-              </div>
-              <div class="pool-mid">
-                <span class="dy-pill">$dy = 0{,}5$</span>
-                <span>→</span>
-              </div>
-              <div>
-                <div class="mat-label">dx (gradient)</div>
-                <div class="mat-2x2">
-                  <span class="cell-red">0</span><span class="cell-orange">0,5</span>
-                  <span class="cell-red">0</span><span class="cell-red">0</span>
-                </div>
-              </div>
-              <p class="pool-note">Gradient chỉ đi về pixel lớn nhất (3). Ba pixel còn lại nhận 0.</p>
-            </div>
-            <div class="pool-formula">
-              $$\frac{\partial L}{\partial X_{i,j}} = \begin{cases} dy & \text{nếu } (i,j) = \arg\max X \\ 0 & \text{ngược lại} \end{cases}$$
-            </div>
-          </div>
-
-          <!-- Average pooling -->
-          <div class="pool-card">
-            <h3>Average pooling: chia đều</h3>
-            <div class="pool-visual">
-              <div>
-                <div class="mat-label">X (input)</div>
-                <div class="mat-2x2">
-                  <span>1</span><span>3</span>
-                  <span>2</span><span>0</span>
-                </div>
-              </div>
-              <div class="pool-mid">
-                <span class="dy-pill">$dy = 0{,}5$</span>
-                <span>→</span>
-              </div>
-              <div>
-                <div class="mat-label">dx (gradient)</div>
-                <div class="mat-2x2">
-                  <span class="cell-orange">0,13</span><span class="cell-orange">0,13</span>
-                  <span class="cell-orange">0,13</span><span class="cell-orange">0,13</span>
-                </div>
-              </div>
-              <p class="pool-note">Gradient chia đều cho $N = 4$ pixel của window: $0{,}5 / 4 = 0{,}125$.</p>
-            </div>
-            <div class="pool-formula">
-              $$\frac{\partial L}{\partial X_{i,j}} = \frac{dy}{N}$$
-            </div>
-          </div>
-        </div>
-
-        <div class="callout-blue">
-          <p>Output $y$ chỉ phụ thuộc vào pixel lớn nhất, nên derivative theo các pixel còn lại bằng $0$.</p>
-          <p>Khi implement, lưu index $\arg\max$ ở forward pass để dùng ở backward pass.</p>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">8</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 9: RELU BACKWARD ==================== -->
-      <section class="slide" data-slide="9" data-title="Phần IV · Backward qua ReLU: gate 0 hoặc 1"
-        data-notes="ReLU hoạt động như một van nhị phân: nếu đầu vào ở pha forward dương (x > 0), gradient đi qua nguyên vẹn; nếu x <= 0, cổng đóng lại (gate = 0) và chặn hoàn toàn gradient.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần IV · Nguyên lý cơ bản</div>
-            <h2 class="slide-title">Backward qua ReLU: gate 0 hoặc 1</h2>
-            <p class="slide-sub">Gradient đi qua nguyên vẹn nếu input ở forward pass dương, ngược lại bị chặn tại đây.</p>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="relu-formula">
-          $$\frac{\partial L}{\partial x} = \begin{cases} \dfrac{\partial L}{\partial y} & \text{nếu } x > 0 \\[6pt] 0 & \text{nếu } x \le 0 \end{cases}$$
-        </div>
-
-        <div class="relu-bottom">
-          <div class="relu-table">
-            <div class="relu-row">
-              <span class="row-lbl">$x$</span>
-              <span class="r-cell">2</span>
-              <span class="r-cell">−1</span>
-              <span class="r-cell">0,5</span>
-              <span class="r-cell">0</span>
-              <span class="r-cell">−0,2</span>
-            </div>
-            <div class="relu-row">
-              <span class="row-lbl">$dL/dy$</span>
-              <span class="r-cell">0,3</span>
-              <span class="r-cell">0,8</span>
-              <span class="r-cell">−0,5</span>
-              <span class="r-cell">0,4</span>
-              <span class="r-cell">0,9</span>
-            </div>
-            <div class="relu-row">
-              <span class="row-lbl">gate</span>
-              <span class="r-cell cell-green">1</span>
-              <span class="r-cell cell-red">0</span>
-              <span class="r-cell cell-green">1</span>
-              <span class="r-cell cell-red">0</span>
-              <span class="r-cell cell-red">0</span>
-            </div>
-            <div class="relu-row">
-              <span class="row-lbl">$dL/dx$</span>
-              <span class="r-cell cell-orange">0,3</span>
-              <span class="r-cell cell-red">0</span>
-              <span class="r-cell cell-orange">−0,5</span>
-              <span class="r-cell cell-red">0</span>
-              <span class="r-cell cell-red">0</span>
-            </div>
-            <p class="relu-footnote">Tại $x = 0$ quy ước derivative bằng $0$ (gate đóng).</p>
-          </div>
-
-          <div class="dead-neuron-box">
-            <strong>Dead neuron</strong>
-            <p>Neuron có $x \le 0$ là “dead neuron” với mẫu này: gradient bằng $0$ nên các weights phía trước không được cập nhật từ mẫu đó.</p>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">9</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 10: CONV BACKWARD (KERNEL) ==================== -->
-      <section class="slide" data-slide="10" data-title="Phần IV · Backward qua convolution (1): gradient của kernel"
-        data-notes="Vì một trọng số của kernel được chia sẻ trên mọi vị trí trượt của ảnh (weight sharing), theo chain rule đa biến, gradient của kernel là tổng tích chập giữa input X và upstream gradient dY.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần IV · Nguyên lý cơ bản</div>
-            <h2 class="slide-title">Backward qua convolution (1): gradient của kernel</h2>
-            <p class="slide-sub">Mỗi weight của kernel được dùng ở mọi vị trí (weight sharing), nên gradient của nó là tổng các số hạng tính tại từng vị trí.</p>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="conv-formula">
-          $$\frac{\partial L}{\partial K_{u,v}} = \sum_{i}\sum_{j} dY_{i,j} \cdot X_{i+u,\, j+v} \quad \Longleftrightarrow \quad dK = X \star dY$$
-        </div>
-
-        <div class="conv-layout">
-          <div class="conv-left">
-            <div class="conv-matrices">
-              <div>
-                <div class="mat-label">X (3×3)</div>
-                <div class="mat-3x3">
-                  <span>1</span><span>2</span><span>0</span>
-                  <span>0</span><span>1</span><span>3</span>
-                  <span>2</span><span>1</span><span>0</span>
-                </div>
-              </div>
-              <div>
-                <div class="mat-label">dY giả sử (2×2)</div>
-                <div class="mat-2x2">
-                  <span class="cell-blue-mid">1</span><span class="cell-blue-dark">2</span>
-                  <span>0</span><span class="cell-peach">−1</span>
-                </div>
-              </div>
-              <div>
-                <div class="mat-label">dK (2×2)</div>
-                <div class="mat-2x2">
-                  <span class="cell-blue-mid">4</span><span class="cell-peach-soft">−1</span>
-                  <span class="cell-blue-soft">1</span><span class="cell-blue-dark">7</span>
-                </div>
-              </div>
-            </div>
-            <p class="small-note">$dK$ có cùng kích thước với $K$: kernel $2\times 2$ thì gradient $2\times 2$.</p>
-            <div class="callout-orange compact">
-              <strong>Cách nhớ:</strong> $dK$ là cross-correlation giữa input $X$ và output gradient $dY$, trong đó $dY$ đóng vai trò kernel trượt trên $X$.
-            </div>
-          </div>
-
-          <div class="patch-grid">
-            <div class="patch-card">
-              <div class="patch-title">dK[0,0]</div>
-              <div class="patch-expr">
-                <div class="mat-2x2 mini"><span class="cell-blue-soft">1</span><span class="cell-blue-soft">2</span><span class="cell-blue-soft">0</span><span class="cell-blue-soft">1</span></div>
-                <span>⊙</span>
-                <div class="mat-2x2 mini"><span class="cell-blue-mid">1</span><span class="cell-blue-dark">2</span><span>0</span><span class="cell-peach">−1</span></div>
-                <strong>= 4</strong>
-              </div>
-            </div>
-
-            <div class="patch-card">
-              <div class="patch-title">dK[0,1]</div>
-              <div class="patch-expr">
-                <div class="mat-2x2 mini"><span class="cell-blue-soft">2</span><span class="cell-blue-soft">0</span><span class="cell-blue-soft">1</span><span class="cell-blue-soft">3</span></div>
-                <span>⊙</span>
-                <div class="mat-2x2 mini"><span class="cell-blue-mid">1</span><span class="cell-blue-dark">2</span><span>0</span><span class="cell-peach">−1</span></div>
-                <strong>= −1</strong>
-              </div>
-            </div>
-
-            <div class="patch-card">
-              <div class="patch-title">dK[1,0]</div>
-              <div class="patch-expr">
-                <div class="mat-2x2 mini"><span class="cell-blue-soft">0</span><span class="cell-blue-soft">1</span><span class="cell-blue-soft">2</span><span class="cell-blue-soft">1</span></div>
-                <span>⊙</span>
-                <div class="mat-2x2 mini"><span class="cell-blue-mid">1</span><span class="cell-blue-dark">2</span><span>0</span><span class="cell-peach">−1</span></div>
-                <strong>= 1</strong>
-              </div>
-            </div>
-
-            <div class="patch-card">
-              <div class="patch-title">dK[1,1]</div>
-              <div class="patch-expr">
-                <div class="mat-2x2 mini"><span class="cell-blue-soft">1</span><span class="cell-blue-soft">3</span><span class="cell-blue-soft">1</span><span class="cell-blue-soft">0</span></div>
-                <span>⊙</span>
-                <div class="mat-2x2 mini"><span class="cell-blue-mid">1</span><span class="cell-blue-dark">2</span><span>0</span><span class="cell-peach">−1</span></div>
-                <strong>= 7</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">10</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 11: CONV BACKWARD (INPUT) ==================== -->
-      <section class="slide" data-slide="11" data-title="Phần IV · Backward qua convolution (2): gradient theo input"
-        data-notes="Để truyền sai số về tầng trước đó, ta cần tính dX. Về mặt toán học, dX chính là phép full convolution giữa dY đã đệm zero (padding F-1) với kernel xoay 180 độ.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần IV · Nguyên lý cơ bản</div>
-            <h2 class="slide-title">Backward qua convolution (2): gradient theo input</h2>
-            <p class="slide-sub">Để truyền error về layer trước, ta lấy full convolution của $dY$ với kernel xoay $180^\circ$.</p>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="conv-formula">
-          $$dX = \text{conv}_{\text{full}}\big(dY,\ \text{rot}_{180^\circ}(K)\big)$$
-        </div>
-
-        <div class="conv2-layout">
-          <div class="conv2-left">
-            <div class="full-conv-visual">
-              <div>
-                <div class="mat-label">dY (padding 1)</div>
-                <div class="mat-4x4">
-                  <span class="pad">0</span><span class="pad">0</span><span class="pad">0</span><span class="pad">0</span>
-                  <span class="pad">0</span><span class="cell-orange">1</span><span class="cell-orange">2</span><span class="pad">0</span>
-                  <span class="pad">0</span><span class="cell-orange">0</span><span class="cell-orange">−1</span><span class="pad">0</span>
-                  <span class="pad">0</span><span class="pad">0</span><span class="pad">0</span><span class="pad">0</span>
-                </div>
-              </div>
-              <span class="op-sign">⋆</span>
-              <div>
-                <div class="mat-label">K rot180</div>
-                <div class="mat-2x2">
-                  <span class="cell-peach">−1</span><span>0</span>
-                  <span>0</span><span class="cell-blue-mid">1</span>
-                </div>
-              </div>
-              <span class="op-sign">=</span>
-              <div>
-                <div class="mat-label">dX (3×3)</div>
-                <div class="mat-3x3">
-                  <span class="cell-blue-soft">1</span><span class="cell-blue-mid">2</span><span>0</span>
-                  <span>0</span><span class="cell-peach">−2</span><span class="cell-peach">−2</span>
-                  <span>0</span><span>0</span><span class="cell-blue-soft">1</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="steps-box">
-              <div class="step-row">
-                <span class="step-circle bg-orange">1</span>
-                <p>Rotate kernel $180^\circ$ (flip cả hai chiều).</p>
-              </div>
-              <div class="step-row">
-                <span class="step-circle bg-orange">2</span>
-                <p>Zero-padding $dY$ thêm $F - 1$ phần tử mỗi phía để phủ đủ window ở mép.</p>
-              </div>
-              <div class="step-row">
-                <span class="step-circle bg-orange">3</span>
-                <p>Kết quả đi tiếp về layer trước. $dX$ là upstream gradient của layer phía trước.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="alt-card">
-            <h3>Cách hiểu khác</h3>
-            <p>Pixel $(r, s)$ của input nhận gradient từ mọi window $(i, j)$ có phủ nó, theo weight của kernel tại vị trí tương ứng:</p>
-            <div class="formula-box">
-              $$\frac{\partial L}{\partial X_{r,s}} = \sum_{u,v} dY_{r-u,\, s-v} \cdot K_{u,v}$$
-            </div>
-            <p>Đây là phép <strong>col2im</strong>: mỗi window phân phối $dY \times \text{kernel}$ về các pixel nó đã đọc.</p>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">11</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 12: BIAS & UPDATE ==================== -->
-      <section class="slide" data-slide="12" data-title="Phần IV · Bias và parameter update"
-        data-notes="Cuối cùng, gradient của bias là tổng toàn bộ phần tử trong dY. Sau khi có dK và db, các tham số được cập nhật qua Gradient Descent hoặc Adam.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần IV · Nguyên lý cơ bản</div>
-            <h2 class="slide-title">Bias và parameter update</h2>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="three-col-cards">
-          <div class="update-card">
-            <div class="uc-head"><span class="step-circle bg-blue">1</span><strong>Gradient của bias</strong></div>
-            <div class="uc-math">$$\frac{\partial L}{\partial b} = \sum_{i,j} dY_{i,j}$$</div>
-            <p>Bias được cộng vào mọi vị trí output, nên gradient là tổng $dY$ (và tổng theo batch).</p>
-          </div>
-
-          <div class="update-card">
-            <div class="uc-head"><span class="step-circle bg-green">2</span><strong>Update kernel và bias</strong></div>
-            <div class="uc-math">$$K \leftarrow K - \eta\,\frac{\partial L}{\partial K}, \quad b \leftarrow b - \eta\,\frac{\partial L}{\partial b}$$</div>
-            <p>Lặp qua nhiều epoch đến khi convergence.</p>
-          </div>
-
-          <div class="update-card">
-            <div class="uc-head"><span class="step-circle bg-orange">3</span><strong>Optimizer</strong></div>
-            <div class="uc-math">$$\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{\hat{v}_t} + \epsilon}\,\hat{m}_t$$</div>
-            <p>Các optimizer dùng cùng gradient nhưng điều chỉnh step size (momentum, adaptive learning rate). Đồ án này dùng <strong>Adam</strong>.</p>
-          </div>
-        </div>
-
-        <div class="callout-blue">
-          <p>Mỗi parameter tensor (kernel $W$, bias $b$…) được update độc lập bằng gradient của chính nó.</p>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">12</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 13: HOW CNN LEARNS ==================== -->
-      <section class="slide" data-slide="13" data-title="Phần V · Kernel học được gì?"
-        data-notes="Trực quan hóa cách kernel phát hiện đặc trưng: vertical kernel có trọng số (-1, 2, -1) theo cột sẽ cho đáp ứng cực mạnh với ảnh có thanh dọc nhưng gần như bằng 0 với ảnh có thanh ngang, và ngược lại với horizontal kernel.">
-        <div class="slide-top">
-          <div>
-            <div class="kicker">Phần V · CNN học như thế nào</div>
-            <h2 class="slide-title">Kernel học được gì? Một ví dụ cụ thể</h2>
-            <p class="slide-sub">Vertical kernel có response mạnh với thanh dọc, yếu với thanh ngang; backpropagation điều chỉnh kernel về dạng này.</p>
-          </div>
-          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
-        </div>
-
-        <div class="kernel-demo-layout">
-          <div class="kernel-visual-area">
-            <!-- Headers row -->
-            <div class="kv-row kv-header">
-              <div class="kv-img-col"></div>
-              <div class="kv-kern-col">
-                <div class="mat-label">Vertical kernel</div>
-                <div class="mat-3x3 tiny">
-                  <span class="cell-peach">−1</span><span class="cell-blue-dark">2</span><span class="cell-peach">−1</span>
-                  <span class="cell-peach">−1</span><span class="cell-blue-dark">2</span><span class="cell-peach">−1</span>
-                  <span class="cell-peach">−1</span><span class="cell-blue-dark">2</span><span class="cell-peach">−1</span>
-                </div>
-              </div>
-              <div class="kv-kern-col">
-                <div class="mat-label">Horizontal kernel</div>
-                <div class="mat-3x3 tiny">
-                  <span class="cell-peach">−1</span><span class="cell-peach">−1</span><span class="cell-peach">−1</span>
-                  <span class="cell-blue-dark">2</span><span class="cell-blue-dark">2</span><span class="cell-blue-dark">2</span>
-                  <span class="cell-peach">−1</span><span class="cell-peach">−1</span><span class="cell-peach">−1</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Row 1: Vertical Bar Image -->
-            <div class="kv-row">
-              <div class="kv-img-col">
-                <div class="mat-label">Image: vertical bar</div>
-                <div class="grid-8x8 v-bar"></div>
-              </div>
-              <div class="kv-kern-col">
-                <div class="fmap-wrap">
-                  <div class="grid-6x6 v-strong"></div>
-                  <span class="resp-tag strong">strong<br>response</span>
-                </div>
-              </div>
-              <div class="kv-kern-col">
-                <div class="fmap-wrap">
-                  <div class="grid-6x6 weak"></div>
-                  <span class="resp-tag weak">near-zero<br>response</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Row 2: Horizontal Bar Image -->
-            <div class="kv-row">
-              <div class="kv-img-col">
-                <div class="mat-label">Image: horizontal bar</div>
-                <div class="grid-8x8 h-bar"></div>
-              </div>
-              <div class="kv-kern-col">
-                <div class="fmap-wrap">
-                  <div class="grid-6x6 weak"></div>
-                  <span class="resp-tag weak">near-zero<br>response</span>
-                </div>
-              </div>
-              <div class="kv-kern-col">
-                <div class="fmap-wrap">
-                  <div class="grid-6x6 h-strong"></div>
-                  <span class="resp-tag strong">strong<br>response</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="small-note">Feature map sau ReLU (6×6). Xanh đậm là activation mạnh.</div>
-          </div>
-
-          <div class="takeaway-box">
-            <h3>Key takeaway</h3>
-            <p>Mỗi kernel là một <strong>pattern detector</strong>. Vertical kernel có hàng giá trị $(-1, 2, -1)$ nên khớp với nét dọc và triệt tiêu vùng đồng nhất.</p>
-            <p>Khi huấn luyện, gradient descent tự điều chỉnh các phần tử của kernel về các bộ lọc đặc trưng tối ưu cho bài toán.</p>
-          </div>
-        </div>
-
-        <div class="slide-footer">
-          <div class="nav-arrows">
-            <button class="nav-btn" onclick="prevSlide()">←</button>
-            <button class="nav-btn" onclick="nextSlide()">→</button>
-          </div>
-          <span class="page-num">13</span>
-        </div>
-      </section>
-
-      <!-- ==================== SLIDE 14: HAND CALCULATION FORWARD ==================== -->
-      <section class="slide" data-slide="14" data-title="Phần VI · Tính tay: forward pass"
-        data-notes="Xét ví dụ nhỏ nhất để tính tay: ảnh 3x3 nhân chập với kernel 2x2 cho ra Y 2x2. Sau khi qua ReLU chỉ duy nhất phần tử Y[1,1] = 1 dương nên Loss = 1.">
+      <!-- ==================== SLIDE 16: TRAINING RESULT ==================== -->
+      <section class="slide" data-slide="16" data-title="Phần VI · Kết quả training: loss giảm, kernel được học"
+        data-notes="Chạy thực nghiệm mạng CNN tự viết bằng NumPy trong 30 epoch: loss giảm từ 0,64 xuống 0,03 và đạt 100% độ chính xác. Nhìn vào ma trận kernel trước và sau huấn luyện, cột giữa đã hội tụ về giá trị dương lớn và hai cột biên mang giá trị âm, đúng với bộ lọc cạnh dọc lý thuyết.">
         <div class="slide-top">
           <div>
             <div class="kicker">Phần VI · Ví dụ và code</div>
-            <h2 class="slide-title">Tính tay: forward pass</h2>
-            <p class="slide-sub">Ví dụ nhỏ nhất: input $3\times 3$, kernel $2\times 2$, bias $0$, sau đó qua ReLU và tính loss $L =$ tổng các phần tử sau ReLU.</p>
+            <h2 class="slide-title">Kết quả training: loss giảm, kernel được học</h2>
+            <p class="slide-sub">Mạng NumPy nhỏ, 30 epoch, $\eta = 0{,}1$, batch size 20. Kernel khởi tạo ngẫu nhiên, sau training trở thành vertical edge detector.</p>
           </div>
           <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
         </div>
 
-        <div class="hand-fwd-top">
-          <div>
-            <div class="mat-label">X (3×3)</div>
-            <div class="mat-3x3">
-              <span>1</span><span>2</span><span>0</span>
-              <span>0</span><span>1</span><span>3</span>
-              <span>2</span><span>1</span><span>0</span>
+        <div class="two-col-even">
+          <div class="train-left">
+            <div class="loss-chart-box">
+              <div class="chart-caption">Training Loss theo 30 epochs</div>
+              <svg viewBox="0 0 420 185" class="svg-chart">
+                <line x1="42" y1="20" x2="42" y2="152" stroke="#CBD5E1" stroke-width="1.5"/>
+                <line x1="42" y1="152" x2="400" y2="152" stroke="#CBD5E1" stroke-width="1.5"/>
+                <line x1="42" y1="30" x2="400" y2="30" stroke="#F1F5F9" stroke-width="1"/>
+                <line x1="42" y1="90" x2="400" y2="90" stroke="#F1F5F9" stroke-width="1"/>
+                <text x="10" y="34" font-size="11" fill="#64748B">0.64</text>
+                <text x="10" y="94" font-size="11" fill="#64748B">0.32</text>
+                <text x="10" y="150" font-size="11" fill="#64748B">0.03</text>
+                <text x="42" y="170" font-size="11" fill="#64748B">Epoch 1</text>
+                <text x="200" y="170" font-size="11" fill="#64748B">Epoch 15</text>
+                <text x="352" y="170" font-size="11" fill="#64748B">Epoch 30</text>
+                <path d="M 48 30 Q 115 48, 175 96 T 392 146" fill="none" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="48" cy="30" r="4.5" fill="#2563EB"/>
+                <circle cx="392" cy="146" r="4.5" fill="#16A34A"/>
+              </svg>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-card">
+                <strong>0,64</strong>
+                <span>loss epoch 1</span>
+              </div>
+              <div class="kpi-card">
+                <strong class="text-green">0,03</strong>
+                <span>loss epoch 30</span>
+              </div>
+              <div class="kpi-card">
+                <strong class="text-blue">100%</strong>
+                <span>test accuracy (100 images)</span>
+              </div>
             </div>
           </div>
-          <span class="op-sign">⋆</span>
+
+          <div class="train-right">
+            <div class="kern-compare">
+              <div>
+                <div class="mat-label">KERNEL BEFORE</div>
+                <div class="mat-3x3 med">
+                  <span class="cell-blue-soft">0,10</span><span class="cell-blue-soft">0,25</span><span class="cell-blue-soft">0,10</span>
+                  <span class="cell-peach-soft">−0,39</span><span class="cell-blue-soft">0,27</span><span class="cell-blue-soft">0,13</span>
+                  <span class="cell-peach-soft">−0,16</span><span class="cell-blue-soft">0,17</span><span class="cell-blue-soft">0,11</span>
+                </div>
+              </div>
+              <span class="op-sign">→</span>
+              <div>
+                <div class="mat-label">KERNEL AFTER TRAINING</div>
+                <div class="mat-3x3 med">
+                  <span class="cell-peach">−0,65</span><span class="cell-blue-dark">0,92</span><span class="cell-peach-soft">−0,18</span>
+                  <span class="cell-peach-dark">−0,97</span><span class="cell-blue-dark">1,02</span><span>0,01</span>
+                  <span class="cell-peach">−0,80</span><span class="cell-blue-dark">0,94</span><span class="cell-peach-soft">−0,09</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="kern-desc">Cột giữa dương, hai cột bên âm hoặc gần 0: gần giống kernel dọc $(-1, 2, -1)$ ở phần V.</p>
+
+            <div class="callout-orange compact">
+              Bài toán phân biệt thanh dọc và thanh ngang đơn giản nên accuracy đạt 100%.
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <div class="nav-arrows">
+            <button class="nav-btn" onclick="prevSlide()">←</button>
+            <button class="nav-btn" onclick="nextSlide()">→</button>
+          </div>
+          <span class="page-num">16</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 17: CHALLENGES ==================== -->
+      <section class="slide" data-slide="17" data-title="Phần VII · Vanishing và exploding gradient"
+        data-notes="Khi mạng rất sâu, việc nhân liên tiếp nhiều đạo hàm cục bộ khiến gradient hoặc suy giảm theo cấp số nhân (vanishing) làm các tầng đầu không học được, hoặc bùng nổ (exploding) gây tràn số NaN.">
+        <div class="slide-top">
+          <div>
+            <div class="kicker">Phần VII · Vấn đề và thách thức</div>
+            <h2 class="slide-title">Vanishing và exploding gradient</h2>
+            <p class="slide-sub">Gradient bị nhân liên tiếp qua nhiều layer: hệ số $&lt; 1$ gây vanishing gradient, hệ số $&gt; 1$ gây exploding gradient.</p>
+          </div>
+          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
+        </div>
+
+        <div class="two-col-even">
+          <div class="grad-chart-card">
+            <div class="chart-caption">Độ lớn gradient tương đối qua 20 layers</div>
+            <svg viewBox="0 0 430 250" class="svg-chart">
+              <line x1="48" y1="20" x2="48" y2="212" stroke="#CBD5E1" stroke-width="1.5"/>
+              <line x1="48" y1="212" x2="410" y2="212" stroke="#CBD5E1" stroke-width="1.5"/>
+              <!-- Reference 1.0 line -->
+              <line x1="48" y1="125" x2="405" y2="125" stroke="#16A34A" stroke-width="2.2" stroke-dasharray="6 4"/>
+              <text x="245" y="117" font-size="11" fill="#16A34A" font-weight="600">Ổn định (ReLU / ResNet ≈ 1.0)</text>
+              <!-- Exploding curve -->
+              <path d="M 52 125 Q 230 112, 395 26" fill="none" stroke="#EA580C" stroke-width="3"/>
+              <text x="265" y="42" font-size="11" fill="#EA580C" font-weight="600">Exploding (1.5^L)</text>
+              <!-- Vanishing curve -->
+              <path d="M 52 125 Q 130 202, 395 209" fill="none" stroke="#DC2626" stroke-width="3"/>
+              <text x="255" y="198" font-size="11" fill="#DC2626" font-weight="600">Vanishing (0.25^L → 0)</text>
+
+              <text x="12" y="129" font-size="11" fill="#64748B">1.0</text>
+              <text x="24" y="212" font-size="11" fill="#64748B">0</text>
+              <text x="48" y="232" font-size="11" fill="#64748B">Layer 20 (Output)</text>
+              <text x="345" y="232" font-size="11" fill="#64748B">Layer 1 (Input)</text>
+            </svg>
+          </div>
+
+          <div class="challenge-right">
+            <div class="alert-box bg-red-soft">
+              <strong class="text-red">Vanishing</strong>
+              <p>Sau 20 layer sigmoid: $0{,}25^{20} \approx 10^{-12}$. Các layer đầu gần như không được update.</p>
+            </div>
+
+            <div class="alert-box bg-slate">
+              <strong>Exploding</strong>
+              <p>$1{,}5^{20} \approx 3300$ lần. Loss có thể thành <code>NaN</code> và weights thay đổi đột ngột.</p>
+            </div>
+
+            <div class="mitigation-box">
+              <strong>Mitigation</strong>
+              <ul>
+                <li>ReLU thay sigmoid: derivative $= 1$ khi active</li>
+                <li>Batch Normalization giữ distribution ổn định</li>
+                <li>He / Xavier initialization</li>
+                <li>Gradient clipping, residual connection (ResNet)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <div class="nav-arrows">
+            <button class="nav-btn" onclick="prevSlide()">←</button>
+            <button class="nav-btn" onclick="nextSlide()">→</button>
+          </div>
+          <span class="page-num">17</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 18: APPLICATIONS ==================== -->
+      <section class="slide" data-slide="18" data-title="Phần VIII · Ứng dụng thực tế"
+        data-notes="Cùng một cơ chế backpropagation nhưng thay đổi phần đầu ra và hàm loss sẽ giải quyết nhiều bài toán thị giác máy tính khác nhau: Detection dự đoán bounding box, Segmentation phân lớp từng pixel, và đồ án FER2013 phân loại 7 cảm xúc khuôn mặt.">
+        <div class="slide-top">
+          <div>
+            <div class="kicker">Phần VIII · Ứng dụng thực tế</div>
+            <h2 class="slide-title">Object detection, segmentation và emotion recognition</h2>
+            <p class="slide-sub">Các bài toán dùng chung backpropagation, chỉ khác output và loss function. Đồ án FER2013 thuộc nhóm classification 7 classes.</p>
+          </div>
+          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
+        </div>
+
+        <div class="app-grid">
+          <!-- Card 1: Detection -->
+          <div class="app-card">
+            <div class="app-canvas">
+              <img src="detection.png" alt="Object detection bounding box">
+            </div>
+            <strong>Detection: bounding box + label</strong>
+          </div>
+
+          <!-- Card 2: Segmentation -->
+          <div class="app-card">
+            <div class="app-canvas">
+              <img src="segmentation.png" alt="Semantic segmentation">
+            </div>
+            <strong>Segmentation: label theo từng pixel</strong>
+          </div>
+
+          <!-- Card 3: Emotion FER2013 -->
+          <div class="app-card">
+            <div class="app-canvas">
+              <img src="emotion.png" alt="Emotion recognition FER2013">
+            </div>
+            <strong>Emotion (FER2013): 7 classes</strong>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <div class="nav-arrows">
+            <button class="nav-btn" onclick="prevSlide()">←</button>
+            <button class="nav-btn" onclick="nextSlide()">→</button>
+          </div>
+          <span class="page-num">18</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 19: CONCLUSION ==================== -->
+      <section class="slide" data-slide="19" data-title="Phần IX · Kết luận"
+        data-notes="Tổng kết 4 điểm cốt lõi của bài báo cáo: nắm vững cơ chế lan truyền ngược qua từng lớp, kiểm chứng bằng gradient checking với sai số 10^-10, ứng dụng vào nhận diện cảm xúc FER2013 và hướng mở rộng sang AdamW cùng kiến trúc sâu ResNet.">
+        <div class="slide-top">
+          <div>
+            <div class="kicker">Phần IX · Kết luận</div>
+            <h2 class="slide-title">Kết luận</h2>
+            <p class="slide-sub">Backpropagation áp dụng chain rule một cách có hệ thống để mọi parameter nhận được gradient trong một backward pass.</p>
+          </div>
+          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
+        </div>
+
+        <div class="conclusion-grid">
+          <div class="conc-card">
+            <h3>Mechanism</h3>
+            <p>Cách loss được backpropagate qua từng layer đến từng phần tử của kernel.</p>
+          </div>
+
+          <div class="conc-card">
+            <h3>Verification</h3>
+            <p>Ví dụ NumPy tự implement có gradient khớp với numerical gradient (sai lệch $\sim 10^{-10}$) và classify đúng thanh dọc/ngang.</p>
+          </div>
+
+          <div class="conc-card">
+            <h3>Application</h3>
+            <p>Cùng nguyên lý được dùng trong CNN thực tế, như đồ án emotion recognition FER2013 (phần code được báo cáo riêng).</p>
+          </div>
+
+          <div class="conc-card">
+            <h3>Future work</h3>
+            <p>Thử các biến thể optimizer (AdamW), learning rate scheduler và phân tích gradient flow trên kiến trúc sâu hơn như ResNet.</p>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <div class="nav-arrows">
+            <button class="nav-btn" onclick="prevSlide()">←</button>
+            <button class="nav-btn" onclick="nextSlide()">→</button>
+          </div>
+          <span class="page-num">19</span>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 20: REFERENCES ==================== -->
+      <section class="slide" data-slide="20" data-title="Phần IX · References"
+        data-notes="Danh mục tài liệu tham khảo chính được sử dụng trong bài báo cáo. Cảm ơn thầy/cô và các bạn đã lắng nghe!">
+        <div class="slide-top">
+          <div>
+            <div class="kicker">Phần IX · Kết luận</div>
+            <h2 class="slide-title">References</h2>
+          </div>
+          <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
+        </div>
+
+        <div class="ref-list">
+          <div class="ref-item">
+            <span class="step-circle bg-blue">1</span>
+            <strong>GeeksforGeeks: Backpropagation in CNNs</strong>
+          </div>
+          <div class="ref-item">
+            <span class="step-circle bg-blue">2</span>
+            <strong>Wikipedia: Backpropagation</strong>
+          </div>
+          <div class="ref-item">
+            <span class="step-circle bg-blue">3</span>
+            <strong>Viblo: Backpropagation trong CNN</strong>
+          </div>
+          <div class="ref-item">
+            <span class="step-circle bg-blue">4</span>
+            <strong>Medium (TheDeepHub): Backpropagation in CNNs</strong>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <div class="nav-arrows">
+            <button class="nav-btn" onclick="prevSlide()">←</button>
+          </div>
+          <span class="page-num">20</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Presenter Speaker Notes Drawer -->
+  <aside id="notes-drawer" class="notes-drawer hidden">
+    <div class="notes-head">
+      <strong>Ghi chú thuyết trình (Slide <span id="notes-slide-num">1</span>)</strong>
+      <button onclick="toggleNotes()" class="close-btn">✕</button>
+    </div>
+    <p id="notes-content"></p>
+  </aside>
+
+  <!-- Floating Presentation Control Bar -->
+  <nav class="presenter-bar" aria-label="Điều khiển trình chiếu">
+    <button onclick="prevSlide()" title="Slide trước (←)">←</button>
+    <span id="slide-counter" class="counter">1 / 20</span>
+    <button onclick="nextSlide()" title="Slide tiếp (→)">→</button>
+    <span class="sep"></span>
+    <button onclick="goToSlide(2)" title="Mục lục (M)">Mục lục</button>
+    <button onclick="toggleGrid()" title="Xem tất cả slide (G)">Tất cả</button>
+    <button onclick="toggleNotes()" title="Ghi chú thuyết trình (N)">Ghi chú</button>
+    <button onclick="toggleFullscreen()" title="Toàn màn hình (F)">⛶</button>
+  </nav>
+
+  <!-- Slide Grid Overview Modal -->
+  <div id="grid-modal" class="grid-modal hidden" onclick="if(event.target===this) toggleGrid()">
+    <div class="grid-dialog">
+      <div class="grid-header">
+        <h3>Danh sách toàn bộ 20 slides</h3>
+        <button onclick="toggleGrid()" class="close-btn">✕</button>
+      </div>
+      <div id="grid-list" class="grid-list"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
