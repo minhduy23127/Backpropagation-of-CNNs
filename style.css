@@ -892,9 +892,9 @@ code {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 10px;
-  flex: 1;
-  margin-bottom: 16px;
+  gap: 12px;
+  flex: 0 0 auto;
+  margin: auto 0;
 }
 
 .flow-col {
@@ -916,21 +916,21 @@ code {
 }
 
 .flow-body {
-  padding: 16px 14px;
+  padding: 22px 14px;
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 18px;
 }
 
 .flow-math {
   font-size: 18px;
   font-weight: 700;
   color: var(--text-main);
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .flow-body p {
@@ -1560,9 +1560,9 @@ code {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
-  flex: 1;
+  flex: 0 0 auto;
   align-items: stretch;
-  margin: 8px 0;
+  margin: auto 0;
 }
 
 .update-card {
@@ -2065,6 +2065,10 @@ code {
   font-size: 17px;
   font-weight: 600;
   color: var(--text-main);
+}
+
+.ref-item a:hover {
+  text-decoration: underline !important;
 }
 
 /* ==================== PRESENTER BAR, NOTES & GRID MODAL ==================== */
