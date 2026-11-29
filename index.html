@@ -26,7 +26,7 @@
 
       <!-- ==================== SLIDE 1: COVER ==================== -->
       <section class="slide slide-cover active" data-slide="1" data-title="Trang bìa: Backpropagation trong CNN"
-        data-notes="Chào thầy/cô và các bạn. Hôm nay mình trình bày về thuật toán Backpropagation trong Convolutional Neural Network (CNN) — cốt lõi giúp mạng tích chập tự động học các bộ lọc đặc trưng từ dữ liệu ảnh.">
+        data-notes="Trình bày về thuật toán Backpropagation trong Convolutional Neural Network (CNN): cách mạng tích chập tính gradient và cập nhật bộ lọc đặc trưng.">
         <div class="cover-left">
           <span class="eyebrow">DEEP LEARNING · BACKPROPAGATION</span>
           <h1 class="cover-title">Backpropagation trong<br>Convolutional Neural<br>Network (CNN)</h1>
@@ -92,7 +92,7 @@
 
       <!-- ==================== SLIDE 2: TABLE OF CONTENTS ==================== -->
       <section class="slide" data-slide="2" data-title="Mục lục"
-        data-notes="Bài trình bày gồm 9 phần chính: đi từ tổng quan vai trò của backpropagation, nhắc lại chain rule, luồng dữ liệu CNN, công thức lan truyền ngược qua từng tầng, trực quan hóa kernel học được, ví dụ tính tay + kết quả NumPy, thách thức gradient, ứng dụng thực tế và kết luận.">
+        data-notes="Nội dung gồm 9 phần: tổng quan vai trò của backpropagation, chain rule, luồng dữ liệu CNN, công thức lan truyền ngược qua từng tầng, trực quan hóa kernel, ví dụ tính tay + mô phỏng mạng nhỏ, thách thức gradient, ứng dụng thực tế và kết luận.">
         <div class="slide-top">
           <div>
             <div class="kicker">Backpropagation trong CNN</div>
@@ -112,7 +112,7 @@
           <button class="toc-card" onclick="goToSlide(14)">
             <span class="toc-num">VI</span>
             <div class="toc-info">
-              <strong>Ví dụ và code</strong>
+              <strong>Ví dụ minh họa</strong>
               <span>Tính tay một ví dụ, kết quả training mạng nhỏ</span>
             </div>
           </button>
@@ -185,7 +185,7 @@
 
       <!-- ==================== SLIDE 3: OVERVIEW ==================== -->
       <section class="slide" data-slide="3" data-title="Phần I · Backpropagation trong CNN làm gì?"
-        data-notes="Backpropagation tính đạo hàm riêng của hàm mất mát theo từng trọng số (kernel, weight, bias) để cập nhật tham số theo hướng giảm sai số, giúp CNN học đặc trưng phân cấp từ cạnh đơn giản đến vật thể phức tạp.">
+        data-notes="Backpropagation tính đạo hàm riêng của hàm mất mát theo từng trọng số (kernel, weight, bias) để cập nhật tham số theo hướng giảm sai số, giúp CNN học đặc trưng phân cấp từ cạnh đơn giản đến cấu trúc phức tạp.">
         <div class="slide-top">
           <div>
             <div class="kicker">Phần I · Tổng quan</div>
@@ -318,12 +318,12 @@
 
       <!-- ==================== SLIDE 5: CNN ARCHITECTURE ==================== -->
       <section class="slide" data-slide="5" data-title="Phần III · Luồng dữ liệu tổng quan của CNN"
-        data-notes="Minh họa trực tiếp từ kiến trúc CNN trong đồ án nhận diện cảm xúc khuôn mặt FER2013: ảnh xám 48x48 đi qua các khối Conv+ReLU+Pool để trích xuất đặc trưng không gian, sau đó Flatten thành vector 9216 chiều và đưa qua các lớp Dense + Softmax ra 7 lớp cảm xúc.">
+        data-notes="Ảnh đầu vào 48x48x1 đi qua các khối Conv+ReLU+Pool để trích xuất đặc trưng không gian, sau đó Flatten thành vector 9216 chiều và đưa qua các lớp Dense + Softmax ra 7 lớp đầu ra.">
         <div class="slide-top">
           <div>
             <div class="kicker">Phần III · Mạng CNN</div>
             <h2 class="slide-title">Luồng dữ liệu tổng quan của CNN</h2>
-            <p class="slide-sub">CNN gồm hai giai đoạn: feature extraction (lặp N lần) và classification. Kích thước bên dưới lấy từ mạng trong đồ án FER2013.</p>
+            <p class="slide-sub">CNN gồm hai giai đoạn: feature extraction (lặp N lần) và classification.</p>
           </div>
           <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
         </div>
@@ -632,7 +632,7 @@
 
         <div class="callout-blue">
           <p>Output $y$ chỉ phụ thuộc vào pixel lớn nhất, nên derivative theo các pixel còn lại bằng $0$.</p>
-          <p>Khi implement, lưu index $\arg\max$ ở forward pass để dùng ở backward pass.</p>
+          <p>Khi cài đặt, lưu lại chỉ số $\arg\max$ ở forward pass để dùng ở backward pass.</p>
         </div>
 
         <div class="slide-footer">
@@ -896,7 +896,7 @@
 
       <!-- ==================== SLIDE 12: BIAS & UPDATE ==================== -->
       <section class="slide" data-slide="12" data-title="Phần IV · Bias và parameter update"
-        data-notes="Cuối cùng, gradient của bias là tổng toàn bộ phần tử trong dY. Sau khi có dK và db, các tham số được cập nhật qua Gradient Descent hoặc Adam.">
+        data-notes="Gradient của bias là tổng toàn bộ phần tử trong dY. Sau khi có dK và db, các tham số được cập nhật qua Gradient Descent hoặc các biến thể như Adam.">
         <div class="slide-top">
           <div>
             <div class="kicker">Phần IV · Nguyên lý cơ bản</div>
@@ -915,18 +915,18 @@
           <div class="update-card">
             <div class="uc-head"><span class="step-circle bg-green">2</span><strong>Update kernel và bias</strong></div>
             <div class="uc-math">$$K \leftarrow K - \eta\,\frac{\partial L}{\partial K}, \quad b \leftarrow b - \eta\,\frac{\partial L}{\partial b}$$</div>
-            <p>Lặp qua nhiều epoch đến khi convergence.</p>
+            <p>Lặp qua nhiều epoch đến khi hội tụ.</p>
           </div>
 
           <div class="update-card">
             <div class="uc-head"><span class="step-circle bg-orange">3</span><strong>Optimizer</strong></div>
             <div class="uc-math">$$\theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{\hat{v}_t} + \epsilon}\,\hat{m}_t$$</div>
-            <p>Các optimizer dùng cùng gradient nhưng điều chỉnh step size (momentum, adaptive learning rate). Đồ án này dùng <strong>Adam</strong>.</p>
+            <p>Các optimizer như SGD + Momentum hay Adam dùng cùng gradient nhưng điều chỉnh step size thích nghi theo từng tham số.</p>
           </div>
         </div>
 
         <div class="callout-blue">
-          <p>Mỗi parameter tensor (kernel $W$, bias $b$…) được update độc lập bằng gradient của chính nó.</p>
+          <p>Mỗi parameter tensor (kernel $W$, bias $b$…) được cập nhật độc lập bằng gradient của chính nó.</p>
         </div>
 
         <div class="slide-footer">
@@ -1037,7 +1037,7 @@
         data-notes="Xét ví dụ nhỏ nhất để tính tay: ảnh 3x3 nhân chập với kernel 2x2 cho ra Y 2x2. Sau khi qua ReLU chỉ duy nhất phần tử Y[1,1] = 1 dương nên Loss = 1.">
         <div class="slide-top">
           <div>
-            <div class="kicker">Phần VI · Ví dụ và code</div>
+            <div class="kicker">Phần VI · Ví dụ minh họa</div>
             <h2 class="slide-title">Tính tay: forward pass</h2>
             <p class="slide-sub">Ví dụ nhỏ nhất: input $3\times 3$, kernel $2\times 2$, bias $0$, sau đó qua ReLU và tính loss $L =$ tổng các phần tử sau ReLU.</p>
           </div>
@@ -1108,7 +1108,7 @@
         data-notes="Từ L = tổng Z, ta có dZ toàn số 1. Qua ReLU gate chỉ vị trí [1,1] mở nên dY chỉ có 1 tại [1,1]. Do đó dK trùng khớp đúng cửa sổ X[1:3, 1:3], còn dX nhận phân phối từ K vào góc dưới bên phải.">
         <div class="slide-top">
           <div>
-            <div class="kicker">Phần VI · Ví dụ và code</div>
+            <div class="kicker">Phần VI · Ví dụ minh họa</div>
             <h2 class="slide-title">Tính tay: backward pass</h2>
           </div>
           <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
@@ -1184,12 +1184,12 @@
 
       <!-- ==================== SLIDE 16: TRAINING RESULT ==================== -->
       <section class="slide" data-slide="16" data-title="Phần VI · Kết quả training: loss giảm, kernel được học"
-        data-notes="Chạy thực nghiệm mạng CNN tự viết bằng NumPy trong 30 epoch: loss giảm từ 0,64 xuống 0,03 và đạt 100% độ chính xác. Nhìn vào ma trận kernel trước và sau huấn luyện, cột giữa đã hội tụ về giá trị dương lớn và hai cột biên mang giá trị âm, đúng với bộ lọc cạnh dọc lý thuyết.">
+        data-notes="Mô phỏng mạng CNN nhỏ trong 30 epoch: loss giảm từ 0,64 xuống 0,03 và đạt 100% độ chính xác trên tập kiểm tra. Cột giữa của kernel hội tụ về giá trị dương lớn và hai cột biên mang giá trị âm, đúng với bộ lọc cạnh dọc lý thuyết.">
         <div class="slide-top">
           <div>
-            <div class="kicker">Phần VI · Ví dụ và code</div>
+            <div class="kicker">Phần VI · Ví dụ minh họa</div>
             <h2 class="slide-title">Kết quả training: loss giảm, kernel được học</h2>
-            <p class="slide-sub">Mạng NumPy nhỏ, 30 epoch, $\eta = 0{,}1$, batch size 20. Kernel khởi tạo ngẫu nhiên, sau training trở thành vertical edge detector.</p>
+            <p class="slide-sub">Mạng CNN nhỏ, 30 epoch, $\eta = 0{,}1$, batch size 20. Kernel khởi tạo ngẫu nhiên, sau training trở thành vertical edge detector.</p>
           </div>
           <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
         </div>
@@ -1338,12 +1338,12 @@
 
       <!-- ==================== SLIDE 18: APPLICATIONS ==================== -->
       <section class="slide" data-slide="18" data-title="Phần VIII · Ứng dụng thực tế"
-        data-notes="Cùng một cơ chế backpropagation nhưng thay đổi phần đầu ra và hàm loss sẽ giải quyết nhiều bài toán thị giác máy tính khác nhau: Detection dự đoán bounding box, Segmentation phân lớp từng pixel, và đồ án FER2013 phân loại 7 cảm xúc khuôn mặt.">
+        data-notes="Cùng một cơ chế backpropagation nhưng thay đổi phần đầu ra và hàm loss sẽ giải quyết nhiều bài toán thị giác máy tính khác nhau: Detection dự đoán bounding box, Segmentation phân lớp từng pixel, và Emotion recognition phân loại 7 cảm xúc khuôn mặt.">
         <div class="slide-top">
           <div>
             <div class="kicker">Phần VIII · Ứng dụng thực tế</div>
             <h2 class="slide-title">Object detection, segmentation và emotion recognition</h2>
-            <p class="slide-sub">Các bài toán dùng chung backpropagation, chỉ khác output và loss function. Đồ án FER2013 thuộc nhóm classification 7 classes.</p>
+            <p class="slide-sub">Các bài toán dùng chung cơ chế backpropagation, chỉ khác kiến trúc đầu ra và hàm loss.</p>
           </div>
           <button class="toc-link" onclick="goToSlide(2)">← Mục lục</button>
         </div>
@@ -1365,12 +1365,12 @@
             <strong>Segmentation: label theo từng pixel</strong>
           </div>
 
-          <!-- Card 3: Emotion FER2013 -->
+          <!-- Card 3: Emotion -->
           <div class="app-card">
             <div class="app-canvas">
-              <img src="emotion.png" alt="Emotion recognition FER2013">
+              <img src="emotion.png" alt="Emotion recognition">
             </div>
-            <strong>Emotion (FER2013): 7 classes</strong>
+            <strong>Emotion recognition: 7 classes</strong>
           </div>
         </div>
 
@@ -1385,7 +1385,7 @@
 
       <!-- ==================== SLIDE 19: CONCLUSION ==================== -->
       <section class="slide" data-slide="19" data-title="Phần IX · Kết luận"
-        data-notes="Tổng kết 4 điểm cốt lõi của bài báo cáo: nắm vững cơ chế lan truyền ngược qua từng lớp, kiểm chứng bằng gradient checking với sai số 10^-10, ứng dụng vào nhận diện cảm xúc FER2013 và hướng mở rộng sang AdamW cùng kiến trúc sâu ResNet.">
+        data-notes="Tổng kết 4 nội dung chính của bài trình bày về backpropagation trong CNN.">
         <div class="slide-top">
           <div>
             <div class="kicker">Phần IX · Kết luận</div>
@@ -1397,23 +1397,23 @@
 
         <div class="conclusion-grid">
           <div class="conc-card">
-            <h3>Mechanism</h3>
-            <p>Cách loss được backpropagate qua từng layer đến từng phần tử của kernel.</p>
+            <h3>Cơ chế lan truyền ngược</h3>
+            <p>Áp dụng chain rule qua từng tầng (Softmax, Dense, Pooling, ReLU, Conv) để tính gradient cho mọi tham số trong một lần duyệt ngược.</p>
           </div>
 
           <div class="conc-card">
-            <h3>Verification</h3>
-            <p>Ví dụ NumPy tự implement có gradient khớp với numerical gradient (sai lệch $\sim 10^{-10}$) và classify đúng thanh dọc/ngang.</p>
+            <h3>Đặc trưng của CNN</h3>
+            <p>Nhờ cơ chế weight sharing, gradient của mỗi kernel là tổng đóng góp tại mọi vị trí trượt trên feature map, giúp mạng tự học bộ lọc đặc trưng.</p>
           </div>
 
           <div class="conc-card">
-            <h3>Application</h3>
-            <p>Cùng nguyên lý được dùng trong CNN thực tế, như đồ án emotion recognition FER2013 (phần code được báo cáo riêng).</p>
+            <h3>Kiểm chứng thực nghiệm</h3>
+            <p>Ví dụ tính tay và mô phỏng mạng CNN nhỏ cho thấy loss giảm dần và trọng số kernel tự hội tụ về dạng bộ lọc phát hiện cạnh.</p>
           </div>
 
           <div class="conc-card">
-            <h3>Future work</h3>
-            <p>Thử các biến thể optimizer (AdamW), learning rate scheduler và phân tích gradient flow trên kiến trúc sâu hơn như ResNet.</p>
+            <h3>Ổn định huấn luyện</h3>
+            <p>Trong mạng sâu, hiện tượng vanishing và exploding gradient được hạn chế bằng ReLU, khởi tạo trọng số phù hợp, BatchNorm và ResNet.</p>
           </div>
         </div>
 
@@ -1428,7 +1428,7 @@
 
       <!-- ==================== SLIDE 20: REFERENCES ==================== -->
       <section class="slide" data-slide="20" data-title="Phần IX · References"
-        data-notes="Danh mục tài liệu tham khảo chính được sử dụng trong bài báo cáo. Cảm ơn thầy/cô và các bạn đã lắng nghe!">
+        data-notes="Danh mục tài liệu tham khảo chính được sử dụng trong bài.">
         <div class="slide-top">
           <div>
             <div class="kicker">Phần IX · Kết luận</div>
