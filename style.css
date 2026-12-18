@@ -1,0 +1,100 @@
+/* Phông chữ được lưu cùng bài trình chiếu để có thể mở ngoại tuyến. */
+@font-face{font-family:Carlito;src:url("assets/fonts/Carlito.woff") format("woff");font-display:swap}
+@font-face{font-family:Carlito;font-weight:700;src:url("assets/fonts/Carlito-Bold.woff") format("woff");font-display:swap}
+@font-face{font-family:Carlito;font-style:italic;src:url("assets/fonts/Carlito-Italic.woff") format("woff");font-display:swap}
+@font-face{font-family:SerifTitle;font-weight:700;src:url("assets/fonts/NotoSerif-Bold.woff") format("woff");font-display:swap}
+@font-face{font-family:CodeMono;src:url("assets/fonts/CodeMono.woff") format("woff");font-display:swap}
+* { box-sizing:border-box }
+html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#070f20; color:#f8fafc; font:16px Carlito,Arial,sans-serif; -webkit-text-size-adjust:100%; text-size-adjust:100% }
+body { height:100dvh; display:flex; flex-direction:column }
+button,input { font:inherit; color:inherit }
+button { background:none; border:0; cursor:pointer; touch-action:manipulation }
+button:disabled { opacity:.3; cursor:default }
+button:focus-visible, input:focus-visible { outline:2px solid #93c5fd; outline-offset:2px }
+[hidden] { display:none!important }
+.sr-only { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%) }
+#viewer { flex:1; min-height:0; position:relative; overflow:hidden; touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none }
+#stage { position:absolute; width:1920px; height:1080px; left:50%; top:50%; transform:translate(-50%,-50%) scale(var(--scale,.5)); box-shadow:0 5px 50px #0004 }
+.slide { display:none; position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; color:#0f172a; background:white; line-height:1.2; text-align:left; font-family:Carlito,Arial,sans-serif }
+.slide.active { display:block }
+.slide .art,.slide img,.slide table,.slide .txt,.slide .jump { display:block; position:absolute; margin:0 }
+.slide .art { overflow:visible; pointer-events:none }
+.slide img { object-fit:contain; pointer-events:none }
+.slide .txt { font-weight:400; white-space:pre-wrap; pointer-events:none; line-height:1.17 }
+.slide .txt.middle { display:flex; align-items:center }
+.slide .serif { font-family:SerifTitle,Georgia,serif; --sx:.9; line-height:1.21 }
+.slide .mono { font-family:CodeMono,monospace; --sx:.96 }
+.slide .code { white-space:pre; user-select:text; -webkit-user-select:text; pointer-events:auto; cursor:text }
+.slide .code b { font-weight:400; color:#7dd3a8 }
+.slide .txt>span { display:block; flex:none; width:calc(100% / var(--sx,1)); transform-origin:left center; transform:scaleX(var(--sx,1)) }
+.slide .jump,.slide a.txt { pointer-events:auto; cursor:pointer; border-radius:14px; z-index:3; touch-action:manipulation }
+.slide a.txt>span,.partname>span { text-decoration:underline; text-underline-offset:.12em; text-decoration-thickness:.055em }
+.slide .jump:hover,.slide a.txt:hover,.slide a:focus-visible { outline:3px solid #2563eb94; background:#3b82f60e }
+.slide table { display:table; table-layout:fixed; border-collapse:collapse; font-size:28px; text-align:left }
+.slide th,.slide td { border:1.5px solid #cbd5e1; vertical-align:middle; padding:9px 12px; line-height:1.13 }
+.slide th { color:white; height:15.3% }
+.slide td { height:16.94% }
+/* Thanh điều khiển nằm ngoài khung 16∶9. */
+#bar { color:#e2e8f0; display:flex; flex-shrink:0; align-items:center; gap:4px; position:relative; z-index:5;
+  padding:7px max(14px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background:#0c1930; border-top:1px solid #9bb2d321; transition:opacity .18s,transform .18s }
+#bar button, #close { border-radius:8px; display:flex; gap:9px; align-items:center; justify-content:center; height:40px; min-width:40px; padding:0 10px }
+#bar button:enabled:hover,#close:hover { background:#dbeafe17; color:white }
+button svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round }
+#bar #counter { gap:7px; min-width:76px; font-size:17px; font-variant-numeric:tabular-nums; color:#afc0d9 }
+#counter strong { color:white }
+#toc { font-weight:bold }
+.track { position:relative; flex:1; margin:0 16px; min-width:0; height:38px; display:flex; align-items:center }
+#seek { width:100%; margin:0; appearance:none; -webkit-appearance:none; cursor:pointer; height:36px; touch-action:none; background:linear-gradient(to right,#60a5fa var(--pct,0%),#394960 var(--pct,0%)) no-repeat center / 100% 4px }
+#seek::-webkit-slider-thumb { appearance:none; width:13px; height:13px; background:#dbeafe; border:2px solid #60a5fa; border-radius:50% }
+#seek::-moz-range-thumb { width:10px; height:10px; background:#dbeafe; border:2px solid #60a5fa; border-radius:50% }
+#hint { position:fixed; max-width:min(480px,92vw); bottom:62px; border:1px solid #ffffff1c; background:#122547; box-shadow:0 4px 16px #050d2533; color:white; font-size:15px; padding:9px 14px; border-radius:8px; pointer-events:none }
+.exit,.presenting .enter { display:none }
+.presenting .exit { display:block }
+.presenting #bar { position:fixed; bottom:0; left:0; right:0; background:#08162bf7 }
+.presenting.quiet #bar:not(:focus-within) { opacity:0; pointer-events:none; transform:translateY(100%) }
+.presenting.quiet #viewer { cursor:none }
+/* Bảng chọn trang. */
+dialog { color:#f8fafc; background:#101e37; border:1px solid #ffffff26; border-radius:18px; width:min(1200px,96vw); max-width:96vw; padding:0; max-height:95dvh; box-shadow:0 16px 95px #0007 }
+dialog::backdrop { background:#020817cb }
+.panel { display:flex; flex-direction:column; height:min(84dvh,840px) }
+header { display:flex; align-items:center; gap:18px; padding:16px 24px; border-bottom:1px solid #ffffff21 }
+header h2 { margin:0 auto 0 0; font-size:24px }
+#search { border:1px solid #3d516e; background:#09152c; border-radius:9px; width:min(360px,52%); padding:10px 14px; font-size:17px; color-scheme:dark }
+#search::placeholder { color:#adbed7 }
+#results { display:grid; overflow:auto; grid-template-columns:repeat(auto-fill,minmax(min(244px,100%),1fr)); padding:22px; gap:16px; align-content:start; scrollbar-color:#426394 transparent }
+.tile { min-width:0; display:flex; flex-direction:column; text-align:left; gap:9px; padding:7px; border:2px solid transparent; border-radius:11px; background:#ffffff08 }
+.tile[aria-current] { border-color:#60a5fa }
+.tile:hover,.tile:focus-visible { background:#284570 }
+.preview { width:100%; aspect-ratio:16/9; overflow:hidden; position:relative; border-radius:5px; pointer-events:none }
+.preview .slide { display:block; transform-origin:0 0; transform:scale(var(--size,.12)) }
+.caption { display:flex; font-size:16px; line-height:1.16; gap:10px; padding:0 3px 4px }
+.caption b { color:#93c5fd; font-variant-numeric:tabular-nums }
+#nothing { text-align:center; color:#b9c9df }
+@media (max-width:700px),(max-height:500px) {
+  #bar { gap:0; padding:3px max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left)) }
+  #bar button { padding:0 6px; min-width:36px; height:36px }
+  #bar #counter { gap:4px; min-width:60px; font-size:15px }
+  #toc span { display:none }
+  .track { margin:0 10px }
+  #hint { bottom:50px }
+  header { padding:11px 12px; gap:10px }
+  header h2 { font-size:19px }
+  #results { padding:12px; gap:10px; grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr)) }
+  .caption { font-size:15px }
+}
+@media (max-width:460px) {
+  header h2 { display:none }
+  #search { flex:1 }
+  #results { grid-template-columns:1fr }
+  .tile { flex-direction:row; align-items:center }
+  .tile .preview { width:32%; flex:none }
+}
+@media (prefers-reduced-motion:reduce) { #bar { transition:none } }
+@page { size: 1920px 1080px; margin:0 }
+@media print {
+  html,body,#viewer,#stage { width:1920px; height:auto; display:block; overflow:visible; position:static; transform:none; background:white; box-shadow:none; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  #stage .slide { display:block; position:relative; break-after:page; animation:none }
+  #stage .slide:last-child { break-after:auto }
+  #bar,#overview,#status { display:none!important }
+}
